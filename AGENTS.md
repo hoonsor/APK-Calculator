@@ -7,7 +7,7 @@
 
 ## 技術棧
 尚未決定（PLAN.md 第 5 節）：
-- 方案 A（建議）：Android 原生，Kotlin＋Compose＋M3＋Room，照 `hoonsor-android-app` 骨架；程式碼放 `D:\dev\APK-Calculator`（尚未建立）
+- 方案 A（建議）：Android 原生，Kotlin＋Compose＋M3＋Room，照 `hoonsor-android-app` 骨架；程式碼直接放在本資料夾（`D:\01-Project\113-HoonsorCalculator`）
 - 方案 B：PWA，React 19＋TypeScript＋Tailwind＋Zustand，44 號 `pwa-shell`
 
 ## 相關專案
@@ -18,5 +18,5 @@
 
 ## 規則
 - Always：依 AI-PROFILE 與 PROJECT_STATUS.md 交接；金額運算用十進位精確運算，不用浮點數
-- Ask：對外動作、無法回滾的動作、建立 GitHub repo 或 `D:\dev\APK-Calculator`
+- Ask：對外動作、無法回滾的動作、建立 GitHub repo
 - Never：force push、把個資或公務原文送到不允許的雲端服務

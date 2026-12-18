@@ -8,9 +8,9 @@
 
 ## 任務
 - [x] 具體化想法、比對相似專案，寫 docs/PLAN.md
-- [ ] 倬回答 PLAN.md 第 7 節 Q1～Q4（形式、定位、勾選建議項目、名稱）
+- [ ] 倬回答 PLAN.md 第 7 節 Q1～Q4（形式、定位、勾選建議項目、顯示名稱）
 - [ ] 依回答定案 MVP；若選 Android，走 `hoonsor-android-app` 第 1 階段（FEATURES 確認）
-- [ ] 視 Q4 結果改資料夾名稱（要在沒有對話開著這個資料夾時改）
+- [x] 資料夾改名為 113-HoonsorCalculator；PLAN.md／AGENTS.md 程式碼位置改成本資料夾
 
 ## 下一步
 - 等倬回答 `docs/PLAN.md` 第 7 節四個問題，再定案技術棧與 MVP
