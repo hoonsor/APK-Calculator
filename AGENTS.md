@@ -1,4 +1,4 @@
-# 113-計算機APP
+# 113-HoonsorCalculator
 
 > 規劃中：由語音總控建立（2026-12-18）。原始想法見 `docs/IDEA.md`，具體化與相似專案比對見 `docs/PLAN.md`。**等倬回答 PLAN.md 第 7 節的問題後才定案、開始實作。**
 

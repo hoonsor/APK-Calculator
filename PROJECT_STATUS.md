@@ -1,4 +1,4 @@
-# PROJECT_STATUS — 113-計算機APP
+# PROJECT_STATUS — 113-HoonsorCalculator
 
 ## 版本歷程
 | 版本 | 日期 | 內容 |
@@ -28,3 +28,8 @@
 
 ### 2026-12-18／電腦 A
 - 由語音總控「專案規劃」直接建立（語音總機 /projects/open），原始想法在 docs/IDEA.md；資料夾名稱是依想法暫定的
+
+### 2026-12-18／電腦 A（改名）
+- 資料夾由 `113-計算機APP` 改名為 `113-HoonsorCalculator`（倬決定：開發 APP 時資料夾一律英文並加上 Hoonsor）。
+- 程式碼直接放在這個資料夾，不再分 D:\dev；GitHub repo 名稱照 hoonsor-android-app 技能。
+- 原本的 Remote Control 對話已停止，改在新資料夾重開一個對話接手（規劃內容都在 docs/PLAN.md）。
