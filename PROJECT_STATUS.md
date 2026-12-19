@@ -11,12 +11,13 @@
 - [x] 倬定案形式與核心：Android 原生；桌面小工具 4 頁（計算機含 M+／M−／MR、匯率、記帳連倬姬帳本、最近紀錄）（2026-12-19）
 - [ ] 倬確認小工具版面設計稿（docs/design/，claude.ai artifact 6RceAUjCN3FoBYNAmMpVz5）
 - [x] 倬回答：4×5、浮動計算機備案、Email 驗證碼登入、紀錄 10 筆可捲、台銀即期賣出、語音算式／紙帶／人事試算先不做（2026-12-19）
-- [ ] 倬確認 docs/FEATURES.md（F12～F15 為建議）
+- [x] 倬確認 docs/FEATURES.md：F12～F15 全做；匯率外幣換台幣改用即期買入（2026-12-19）
+- [ ] 倬確認設計稿第五版（匯率右上角「臺銀 12/19 即期賣出／買入」）
 - [ ] 寫 docs/DESIGN.md、docs/AGENT_API.md，建 Android 骨架
 - [x] 資料夾改名為 113-HoonsorCalculator；PLAN.md／AGENTS.md 程式碼位置改成本資料夾
 
 ## 下一步
-- 等倬確認 docs/FEATURES.md 與設計稿第四版（匯率頁右上角顯示即期賣出匯率）；確認後寫 DESIGN.md、AGENT_API.md，建骨架（Gradle JDK 固定 jbr-21，見開工包第 3 節）
+- 等倬確認設計稿第五版；確認後寫 DESIGN.md、AGENT_API.md，建骨架（Gradle JDK 固定 jbr-21，見開工包第 3 節）
 - 查 43 號網站正式網址與 API 給 APP 用的方式
 
 ## ♻️ 可回收候選
