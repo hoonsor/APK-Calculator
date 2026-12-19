@@ -1,0 +1,256 @@
+{
+  "note": "虛構測試資料（拉斐爾產生）",
+  "purpose": "測試人事試算輸入的民國／西元日期與中文金額解析，並驗證跨年度、閏日、缺值、重複與人工覆核分流。",
+  "columns": [
+    "case_id",
+    "person_name",
+    "date_text",
+    "expected_iso_date",
+    "amount_text",
+    "expected_amount",
+    "status",
+    "note"
+  ],
+  "rows": [
+    {
+      "case_id": "TRIAL-001",
+      "person_name": "測試甲",
+      "date_text": "民國113年1月1日",
+      "expected_iso_date": "2024-01-01",
+      "amount_text": "一千元",
+      "expected_amount": "1000",
+      "status": "有效",
+      "note": "民國日期與中文金額"
+    },
+    {
+      "case_id": "TRIAL-002",
+      "person_name": "測試乙",
+      "date_text": "113/01/01",
+      "expected_iso_date": "2024-01-01",
+      "amount_text": "1,000",
+      "expected_amount": "1000",
+      "status": "有效",
+      "note": "斜線日期與千分位"
+    },
+    {
+      "case_id": "TRIAL-003",
+      "person_name": "測試甲",
+      "date_text": "2024-01-01",
+      "expected_iso_date": "2024-01-01",
+      "amount_text": "￥1,000.00",
+      "expected_amount": "1000.00",
+      "status": "有效",
+      "note": "西元日期與幣別符號"
+    },
+    {
+      "case_id": "TRIAL-004",
+      "person_name": "測試丙",
+      "date_text": "民國113年12月31日",
+      "expected_iso_date": "2024-12-31",
+      "amount_text": "二千三百四十五點六七",
+      "expected_amount": "2345.67",
+      "status": "有效",
+      "note": "民國113年尾日與小數"
+    },
+    {
+      "case_id": "TRIAL-005",
+      "person_name": "測試甲",
+      "date_text": "民國114年1月1日",
+      "expected_iso_date": "2025-01-01",
+      "amount_text": "零",
+      "expected_amount": "0",
+      "status": "有效",
+      "note": "跨年度且金額為零"
+    },
+    {
+      "case_id": "TRIAL-006",
+      "person_name": "測試乙",
+      "date_text": "113/02/29",
+      "expected_iso_date": "2024-02-29",
+      "amount_text": "零點五",
+      "expected_amount": "0.5",
+      "status": "有效",
+      "note": "民國113年閏日"
+    },
+    {
+      "case_id": "TRIAL-007",
+      "person_name": "測試甲",
+      "date_text": "114/02/29",
+      "expected_iso_date": null,
+      "amount_text": "十",
+      "expected_amount": "10",
+      "status": "日期錯誤",
+      "note": "民國114年沒有2月29日"
+    },
+    {
+      "case_id": "TRIAL-008",
+      "person_name": "測試乙",
+      "date_text": "112/02/29",
+      "expected_iso_date": null,
+      "amount_text": "一百",
+      "expected_amount": "100",
+      "status": "日期錯誤",
+      "note": "民國112年沒有2月29日"
+    },
+    {
+      "case_id": "TRIAL-009",
+      "person_name": "測試丙",
+      "date_text": "民國113年13月1日",
+      "expected_iso_date": null,
+      "amount_text": "五百",
+      "expected_amount": "500",
+      "status": "日期錯誤",
+      "note": "月份超出範圍"
+    },
+    {
+      "case_id": "TRIAL-010",
+      "person_name": "測試甲",
+      "date_text": "民國113年",
+      "expected_iso_date": null,
+      "amount_text": "六百",
+      "expected_amount": "600",
+      "status": "日期不完整",
+      "note": "缺少年月日"
+    },
+    {
+      "case_id": "TRIAL-011",
+      "person_name": "測試乙",
+      "date_text": "",
+      "expected_iso_date": null,
+      "amount_text": "七百",
+      "expected_amount": "700",
+      "status": "日期空值",
+      "note": "日期為空字串"
+    },
+    {
+      "case_id": "TRIAL-012",
+      "person_name": "測試甲",
+      "date_text": null,
+      "expected_iso_date": null,
+      "amount_text": "八百",
+      "expected_amount": "800",
+      "status": "日期空值",
+      "note": "日期為 null"
+    },
+    {
+      "case_id": "TRIAL-013",
+      "person_name": "測試丙",
+      "date_text": "昨天",
+      "expected_iso_date": null,
+      "amount_text": "九百",
+      "expected_amount": "900",
+      "status": "需人工覆核",
+      "note": "相對日期需人工確認基準日"
+    },
+    {
+      "case_id": "TRIAL-014",
+      "person_name": "測試乙",
+      "date_text": "民國113年1月1日",
+      "expected_iso_date": "2024-01-01",
+      "amount_text": "壹仟貳佰",
+      "expected_amount": "1200",
+      "status": "有效",
+      "note": "中文大寫金額"
+    },
+    {
+      "case_id": "TRIAL-015",
+      "person_name": "測試甲",
+      "date_text": "民國113年6月15日",
+      "expected_iso_date": "2024-06-15",
+      "amount_text": "新台幣壹萬元",
+      "expected_amount": null,
+      "status": "需人工覆核",
+      "note": "幣別前綴需人工確認"
+    },
+    {
+      "case_id": "TRIAL-016",
+      "person_name": "測試乙",
+      "date_text": "民國113年6月15日",
+      "expected_iso_date": "2024-06-15",
+      "amount_text": "三萬五千",
+      "expected_amount": "35000",
+      "status": "有效",
+      "note": "一般中文金額"
+    },
+    {
+      "case_id": "TRIAL-017",
+      "person_name": "測試丙",
+      "date_text": "2024-06-15",
+      "expected_iso_date": "2024-06-15",
+      "amount_text": "1.234,56",
+      "expected_amount": null,
+      "status": "需人工覆核",
+      "note": "千分位與小數分隔不一致"
+    },
+    {
+      "case_id": "TRIAL-018",
+      "person_name": "測試甲",
+      "date_text": "民國113年8月1日",
+      "expected_iso_date": "2024-08-01",
+      "amount_text": "-五",
+      "expected_amount": null,
+      "status": "需人工覆核",
+      "note": "負號是否允許需人工確認"
+    },
+    {
+      "case_id": "TRIAL-019",
+      "person_name": "測試乙",
+      "date_text": "民國113年9月1日",
+      "expected_iso_date": "2024-09-01",
+      "amount_text": "零點零一二五",
+      "expected_amount": "0.0125",
+      "status": "有效",
+      "note": "小數位數邊界"
+    },
+    {
+      "case_id": "TRIAL-020",
+      "person_name": "測試丙",
+      "date_text": "民國113年10月1日",
+      "expected_iso_date": "2024-10-01",
+      "amount_text": "金額待補",
+      "expected_amount": null,
+      "status": "金額缺值",
+      "note": "缺值需人工覆核"
+    },
+    {
+      "case_id": "TRIAL-021",
+      "person_name": "測試甲",
+      "date_text": "民國113年11月1日",
+      "expected_iso_date": "2024-11-01",
+      "amount_text": "兩千零五",
+      "expected_amount": "2005",
+      "status": "有效",
+      "note": "中文金額"
+    },
+    {
+      "case_id": "TRIAL-014",
+      "person_name": "測試乙",
+      "date_text": "民國113年12月1日",
+      "expected_iso_date": "2024-12-01",
+      "amount_text": "三千",
+      "expected_amount": "3000",
+      "status": "需人工覆核",
+      "note": "case_id 與既有資料重複"
+    },
+    {
+      "case_id": "TRIAL-022",
+      "person_name": "測試乙",
+      "date_text": "民國113年11月1日",
+      "expected_iso_date": "2024-11-01",
+      "amount_text": "兩千零五",
+      "expected_amount": "2005",
+      "status": "疑似重複",
+      "note": "與 TRIAL-021 的日期及金額相同"
+    },
+    {
+      "case_id": "TRIAL-023",
+      "person_name": "測試丙",
+      "date_text": "民國113年12月31日",
+      "expected_iso_date": "2024-12-31",
+      "amount_text": "一百二十元整",
+      "expected_amount": "120.00",
+      "status": "有效",
+      "note": "跨年度尾日與金額尾數"
+    }
+  ]
+}

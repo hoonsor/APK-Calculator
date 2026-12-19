@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>桌面小工具</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+.k{border:1px solid hsl(220 50% 80% / .12);background:hsl(226 40% 22% / .55);color:hsl(220 20% 92%);border-radius:12px;font:400 19px Outfit,'Noto Sans TC',sans-serif;cursor:pointer;padding:0;min-width:0}
+.k.fn{color:hsl(198 70% 78%);font-size:15px}
+.k.op{color:hsl(38 90% 70%);font-size:21px;background:hsl(38 40% 30% / .28)}
+.k.eq{background:hsl(38 80% 62%);color:hsl(230 35% 12%);border-color:transparent;font-size:22px;font-weight:500}
+.k.send{grid-row:span 2;background:hsl(150 45% 52%);color:hsl(230 35% 10%);border-color:transparent;font:700 15px 'Noto Sans TC',sans-serif}
+.k.mem{font-size:13px;color:hsl(220 18% 80%);border-radius:9px;background:transparent}
+.chip{border:1px solid hsl(220 50% 80% / .16);background:transparent;color:hsl(220 18% 84%);border-radius:999px;font:500 12.5px 'Noto Sans TC',sans-serif;cursor:pointer;padding:0 4px;height:32px;white-space:nowrap;overflow:hidden;min-width:0}
+.chip.on{background:hsl(198 60% 40% / .45);border-color:hsl(198 70% 75%);color:hsl(198 80% 88%)}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:44px;height:68px;border-radius:14px;border:1px solid transparent;background:transparent;color:hsl(220 12% 64%);font:500 11px 'Noto Sans TC',sans-serif;cursor:pointer;padding:0}
+.tab.on{background:hsl(198 60% 40% / .35);border-color:hsl(198 70% 75% / .5);color:hsl(198 80% 86%)}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;height:34px;border-bottom:1px solid hsl(220 50% 80% / .08);font:400 13px 'Noto Sans TC',sans-serif;color:hsl(220 20% 92%)}
+</style>
+</helmet>
+<div style="width:352px;height:468px;box-sizing:border-box;border-radius:26px;background:hsl(228 38% 11% / .95);border:1px solid hsl(220 50% 80% / .10);display:flex;gap:8px;padding:12px 8px 12px 12px;font-family:'Noto Sans TC',sans-serif;color:hsl(220 20% 92%)">
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
+
+<sc-if value="{{isCalc}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:8px;height:100%">
+<div style="height:86px;border-radius:16px;background:hsl(226 40% 22% / .35);padding:8px 12px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between">
+<div style="display:flex;justify-content:space-between;align-items:center;font:400 12px Outfit,sans-serif;color:hsl(220 12% 64%)">
+<span style="font:500 11px 'Noto Sans TC',sans-serif;color:hsl(38 90% 70%)">{{memBadge}}</span>
+<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;font-size:15px">{{exprShow}}</span>
+</div>
+<div style="text-align:right;font:300 38px Outfit,sans-serif;letter-spacing:-0.5px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden">{{preview}}</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;height:30px">
+<sc-for list="{{memKeys}}" as="item" hint-placeholder-count="4"><button class="k mem" onClick="{{item.press}}">{{item.label}}</button></sc-for>
+</div>
+<div style="flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:6px">
+<sc-for list="{{calcKeys}}" as="item" hint-placeholder-count="20"><button class="{{item.cls}}" onClick="{{item.press}}">{{item.label}}</button></sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isFx}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px;height:100%">
+<div style="border-radius:16px;background:hsl(226 40% 22% / .35);padding:8px 12px;display:flex;flex-direction:column;gap:2px">
+<div style="display:flex;justify-content:space-between;font-size:12px;color:hsl(220 12% 64%)"><span>{{fxFromLabel}}</span><span>台銀牌告 12/19（示意）</span></div>
+<div style="text-align:right;font:300 26px Outfit,sans-serif;font-variant-numeric:tabular-nums">{{fxAmtShow}}</div>
+<div style="text-align:right;font:400 30px Outfit,sans-serif;color:hsl(198 70% 78%);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden">≈ {{fxResult}}</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+<sc-for list="{{fxChips}}" as="item" hint-placeholder-count="8"><button class="{{item.cls}}" onClick="{{item.pick}}">{{item.label}}</button></sc-for>
+</div>
+<div style="flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:6px">
+<sc-for list="{{fxKeys}}" as="item" hint-placeholder-count="16"><button class="{{item.cls}}" onClick="{{item.press}}">{{item.label}}</button></sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isLedger}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px;height:100%">
+<div style="height:50px;border-radius:16px;background:hsl(226 40% 22% / .35);padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px">
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}"><span style="font-size:13px;color:hsl(150 50% 68%)">{{toast}}</span></sc-if>
+<sc-if value="{{noToast}}" hint-placeholder-val="{{ true }}"><span style="font-size:14px;font-weight:500;color:hsl(220 18% 84%);white-space:nowrap">{{ledgerStoreShow}}</span><span style="font:300 30px Outfit,sans-serif;font-variant-numeric:tabular-nums">$ {{ledgerAmtShow}}</span></sc-if>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
+<sc-for list="{{storeChips}}" as="item" hint-placeholder-count="12"><button class="{{item.cls}}" onClick="{{item.pick}}">{{item.label}}</button></sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 6px repeat(3,minmax(0,1fr));gap:5px">
+<button class="{{payZ}}" onClick="{{setPayZ}}">倬付</button><button class="{{payJ}}" onClick="{{setPayJ}}">姬付</button><span></span>
+<button class="{{spH}}" onClick="{{setSpH}}">平分</button><button class="{{spZ}}" onClick="{{setSpZ}}">倬請</button><button class="{{spJ}}" onClick="{{setSpJ}}">姬請</button>
+</div>
+<div style="flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:6px">
+<sc-for list="{{ledgerKeys}}" as="item" hint-placeholder-count="15"><button class="{{item.cls}}" onClick="{{item.press}}">{{item.label}}</button></sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isRecords}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;height:100%">
+<div style="display:flex;justify-content:space-between;align-items:baseline;padding:2px 4px 8px">
+<span style="font-size:12px;color:hsl(220 12% 64%)">倬預付餘額</span>
+<span style="font:400 22px Outfit,sans-serif;color:hsl(150 50% 68%);font-variant-numeric:tabular-nums">{{balance}}</span>
+</div>
+<div style="flex:1;overflow:auto;padding:0 4px">
+<sc-for list="{{recent}}" as="item" hint-placeholder-count="10">
+<div class="row"><span style="font:400 12px Outfit,sans-serif;color:hsl(220 12% 64%)">{{item.date}}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{item.store}} <span style="font-size:11px;color:hsl(220 12% 64%)">{{item.tag}}</span></span><span style="font:400 15px Outfit,sans-serif;font-variant-numeric:tabular-nums">{{item.amtShow}}</span></div>
+</sc-for>
+</div>
+<div style="text-align:center;font-size:12px;color:hsl(198 70% 78%);padding-top:8px">最近 10 筆・點一筆到 APP 修改</div>
+</div>
+</sc-if>
+
+</div>
+<div style="width:44px;display:flex;flex-direction:column;justify-content:center;gap:8px">
+<button class="{{tabCalc}}" onClick="{{goCalc}}" aria-label="計算機"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"></rect><path d="M8 7.5h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"></path></svg>計算</button>
+<button class="{{tabFx}}" onClick="{{goFx}}" aria-label="匯率"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"></path></svg>匯率</button>
+<button class="{{tabLedger}}" onClick="{{goLedger}}" aria-label="記帳"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4.5l5 5L9 20H4v-5z"></path><path d="M12.5 6.5l5 5"></path></svg>記帳</button>
+<button class="{{tabRecords}}" onClick="{{goRecords}}" aria-label="紀錄"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"></path></svg>紀錄</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"page":{"editor":"enum","options":["calc","fx","ledger","records"],"default":"calc"},"$preview":{"width":352,"height":468}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      page: null, expr: '3500×1.05−200', justEq: false, mem: 1250,
+      fxAmt: '10000', fxCur: 'JPY', fxOut: true,
+      store: '全家', amt: '85', payer: 'ji', split: 'half', toast: '',
+      entries: [
+        ['12/18', '攪攪火鍋', 1286, 'zhuo', 'half'], ['12/18', '小七', 59, 'ji', 'ji'],
+        ['12/17', '大全聯', 742, 'ji', 'half'], ['12/16', '健康餐', 220, 'zhuo', 'zhuo'],
+        ['12/15', 'IKEA', 3490, 'zhuo', 'half'], ['12/15', '蔥抓餅', 70, 'ji', 'half'],
+        ['12/14', '白鬍子', 860, 'ji', 'half'], ['12/13', '桃金鍋物', 1540, 'zhuo', 'half'],
+        ['12/12', '餐車', 150, 'ji', 'zhuo'], ['12/11', '涮金鍋', 980, 'ji', 'half'],
+        ['12/10', '全家', 112, 'zhuo', 'half'], ['12/09', '大全聯', 1305, 'ji', 'half']
+      ]
+    };
+  }
+  calcVal(expr) {
+    const m = (expr || '').match(/\d+\.?\d*%?|[+−×÷]/g);
+    if (!m) return 0;
+    const nums = [], ops = [];
+    if ('+−×÷'.includes(m[0])) nums.push(0);
+    for (const t of m) {
+      if ('+−×÷'.includes(t)) ops.push(t);
+      else { let v = parseFloat(t); if (t.endsWith('%')) v /= 100; nums.push(v); }
+    }
+    const o2 = ops.slice(0, nums.length - 1), n = [nums[0]], o = [];
+    o2.forEach((op, i) => {
+      const b = nums[i + 1];
+      if (op === '×') n[n.length - 1] *= b;
+      else if (op === '÷') n[n.length - 1] = b === 0 ? NaN : n[n.length - 1] / b;
+      else { o.push(op); n.push(b); }
+    });
+    let r = n[0];
+    o.forEach((op, i) => { r = op === '+' ? r + n[i + 1] : r - n[i + 1]; });
+    return Math.round(r * 1e8) / 1e8;
+  }
+  fmt(v, d) { return isFinite(v) ? v.toLocaleString('en-US', { maximumFractionDigits: d ?? 8 }) : '錯誤'; }
+  raw(v) { return (v < 0 ? '−' : '') + String(Math.abs(v)); }
+  calcPress(k) {
+    let { expr, justEq, mem } = this.state;
+    const last = expr.slice(-1), isOp = (c) => '+−×÷'.includes(c);
+    if (/^\d$/.test(k)) { expr = justEq ? k : expr + k; justEq = false; }
+    else if (k === '.') { if (justEq) expr = ''; if (!/\d*\.\d*$/.test(expr)) expr += (/\d$/.test(expr) ? '.' : '0.'); justEq = false; }
+    else if (isOp(k)) { if (isOp(last)) expr = expr.slice(0, -1); if (expr || k === '−') expr += k; justEq = false; }
+    else if (k === '%') { if (/\d$/.test(expr)) expr += '%'; }
+    else if (k === '⌫') { expr = expr.slice(0, -1); justEq = false; }
+    else if (k === 'C') { expr = ''; justEq = false; }
+    else if (k === '±') { expr = this.raw(-this.calcVal(expr)); justEq = true; }
+    else if (k === '=') { expr = this.raw(this.calcVal(expr)); justEq = true; }
+    else if (k === 'MC') mem = 0;
+    else if (k === 'M+') mem = mem + this.calcVal(expr);
+    else if (k === 'M−') mem = mem - this.calcVal(expr);
+    else if (k === 'MR') { const mr = this.raw(mem); expr = (justEq || !expr) ? mr : isOp(last) ? expr + mr : expr.replace(/[\d.%]+$/, mr); justEq = false; }
+    this.setState({ expr, justEq, mem });
+  }
+  fxPress(k) {
+    let { fxAmt, fxOut } = this.state;
+    if (/^\d+$/.test(k)) fxAmt = fxAmt === '0' ? k : fxAmt + k;
+    else if (k === '.') { if (!fxAmt.includes('.')) fxAmt += '.'; }
+    else if (k === '⌫') fxAmt = fxAmt.slice(0, -1);
+    else if (k === 'C') fxAmt = '';
+    else if (k === '⇄') fxOut = !fxOut;
+    else if (k === '取計算') fxAmt = String(Math.abs(this.calcVal(this.state.expr)));
+    this.setState({ fxAmt: fxAmt.slice(0, 12), fxOut });
+  }
+  ledgerPress(k) {
+    let { amt } = this.state;
+    if (/^\d+$/.test(k)) amt = (amt === '0' ? '' : amt) + k;
+    else if (k === '⌫') amt = amt.slice(0, -1);
+    else if (k === 'C') amt = '';
+    else if (k === '送出') return this.send();
+    else if (k === '詳細') return this.setState({ toast: '會開啟 APP 補日期、備註' });
+    this.setState({ amt: amt.slice(0, 7), toast: '' });
+  }
+  send() {
+    const { store, amt, payer, split, entries } = this.state;
+    const a = parseInt(amt || '0', 10);
+    if (!store || !a) return this.setState({ toast: '先選店家、輸入金額' });
+    const t = { zhuo: '倬', ji: '姬' }, s = { half: '平分', zhuo: '倬請', ji: '姬請' };
+    this.setState({ entries: [['12/19', store, a, payer, split], ...entries], amt: '', toast: '✓ 已送出：' + store + ' $' + a.toLocaleString('en-US') + '（' + t[payer] + '付・' + s[split] + '）' });
+  }
+  renderVals() {
+    const st = this.state, page = st.page ?? this.props.page ?? 'calc';
+    const go = (p) => () => this.setState({ page: p, toast: '' });
+    const keys = (rows, fn, clsOf) => rows.map((k) => ({ label: k, press: () => fn(k), cls: clsOf(k) }));
+    const calcKeys = keys(['C', '⌫', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '±', '0', '.', '='],
+      (k) => this.calcPress(k), (k) => k === '=' ? 'k eq' : '+−×÷'.includes(k) ? 'k op' : /[0-9.]/.test(k) ? 'k' : 'k fn');
+    const v = this.calcVal(st.expr);
+    const rates = { USD: 32.62, JPY: 0.2143, EUR: 34.35, KRW: 0.0241, HKD: 4.21, CNY: 4.53, THB: 1.02 };
+    const sym = { USD: 'US$', JPY: '¥', EUR: '€', KRW: '₩', HKD: 'HK$', CNY: 'CN¥', THB: '฿', TWD: 'NT$' };
+    const amt = parseFloat(st.fxAmt || '0'), r = rates[st.fxCur];
+    const out = st.fxOut ? amt / r : amt * r, dp = ['JPY', 'KRW'].includes(st.fxCur) && st.fxOut ? 0 : 2;
+    const fxChips = [...Object.keys(rates), '更多'].map((c) => ({ label: c === '更多' ? '＋幣別' : c, cls: c === st.fxCur ? 'chip on' : 'chip', pick: () => c !== '更多' && this.setState({ fxCur: c }) }));
+    const stores = ['大全聯', '全家', '小七', '健康餐', '攪攪火鍋', '白鬍子', '餐車', '蔥抓餅', 'IKEA', '涮金鍋', '桃金鍋物', '＋店家'];
+    const storeChips = stores.map((s) => ({ label: s, cls: s === st.store ? 'chip on' : 'chip', pick: () => s !== '＋店家' && this.setState({ store: s, toast: '' }) }));
+    const seg = (on) => on ? 'chip on' : 'chip';
+    const tn = { zhuo: '倬', ji: '姬' }, sn = { half: '平分', zhuo: '倬請', ji: '姬請' };
+    let bal = 1500;
+    st.entries.forEach(([, , a, p, s]) => { const share = s === 'half' ? Math.ceil(a / 2) : s === 'zhuo' ? a : 0; bal += p === 'zhuo' ? a - share : -share; });
+    const tab = (p) => page === p ? 'tab on' : 'tab';
+    return {
+      isCalc: page === 'calc', isFx: page === 'fx', isLedger: page === 'ledger', isRecords: page === 'records',
+      tabCalc: tab('calc'), tabFx: tab('fx'), tabLedger: tab('ledger'), tabRecords: tab('records'),
+      goCalc: go('calc'), goFx: go('fx'), goLedger: go('ledger'), goRecords: go('records'),
+      exprShow: st.expr || ' ', preview: st.expr ? this.fmt(v) : '0',
+      memBadge: st.mem ? 'M ' + this.fmt(st.mem) : '',
+      memKeys: keys(['MC', 'M+', 'M−', 'MR'], (k) => this.calcPress(k), () => 'k mem'), calcKeys,
+      fxFromLabel: st.fxOut ? 'TWD → ' + st.fxCur : st.fxCur + ' → TWD',
+      fxAmtShow: (st.fxOut ? 'NT$ ' : sym[st.fxCur] + ' ') + (st.fxAmt ? this.fmt(amt) : '0'),
+      fxResult: (st.fxOut ? sym[st.fxCur] : 'NT$') + ' ' + this.fmt(Math.round(out * 100) / 100, dp), fxChips,
+      fxKeys: keys(['7', '8', '9', '⌫', '4', '5', '6', 'C', '1', '2', '3', '⇄', '00', '0', '.', '取計算'], (k) => this.fxPress(k),
+        (k) => k === '⇄' ? 'k op' : k === '取計算' ? 'k fn' : /^[0-9.]+$/.test(k) ? 'k' : 'k fn'),
+      storeChips, ledgerStoreShow: st.store || '選店家', ledgerAmtShow: st.amt ? parseInt(st.amt, 10).toLocaleString('en-US') : '0',
+      hasToast: !!st.toast, noToast: !st.toast, toast: st.toast,
+      payZ: seg(st.payer === 'zhuo'), payJ: seg(st.payer === 'ji'), spH: seg(st.split === 'half'), spZ: seg(st.split === 'zhuo'), spJ: seg(st.split === 'ji'),
+      setPayZ: () => this.setState({ payer: 'zhuo' }), setPayJ: () => this.setState({ payer: 'ji' }),
+      setSpH: () => this.setState({ split: 'half' }), setSpZ: () => this.setState({ split: 'zhuo' }), setSpJ: () => this.setState({ split: 'ji' }),
+      ledgerKeys: keys(['7', '8', '9', '⌫', '4', '5', '6', 'C', '1', '2', '3', '送出', '00', '0', '詳細'], (k) => this.ledgerPress(k),
+        (k) => k === '送出' ? 'k send' : /^\d+$/.test(k) ? 'k' : 'k fn'),
+      balance: (bal >= 0 ? '+' : '−') + Math.abs(bal).toLocaleString('en-US'),
+      recent: st.entries.slice(0, 10).map(([date, store, a, p, s]) => ({ date, store, amtShow: a.toLocaleString('en-US'), tag: tn[p] + '付・' + sn[s] }))
+    };
+  }
+}
+</script>
+</body>
+</html>

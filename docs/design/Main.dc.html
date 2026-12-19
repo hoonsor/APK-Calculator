@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>小工具四個頁面</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:hsl(198 70% 78%)}a:hover{color:hsl(198 80% 88%)}
+</style>
+</helmet>
+<div style="width:1680px;height:1000px;box-sizing:border-box;padding:56px 64px;background:hsl(222 22% 19%);font-family:'Noto Sans TC',sans-serif;color:hsl(220 20% 92%);display:flex;flex-direction:column;gap:36px">
+<div style="display:flex;flex-direction:column;gap:10px">
+<h1 style="margin:0;font:700 40px 'Noto Sans TC',sans-serif;letter-spacing:0.5px">Hoonsor 計算機：桌面小工具 4×5</h1>
+<p style="margin:0;font-size:17px;color:hsl(220 15% 74%);max-width:1200px;line-height:1.6">一個小工具四個頁面，右側直排分頁切換（照天氣小工具的做法，每個小工具各自記住停在哪一頁）。四個都可以直接點：按鍵會算、分頁會切、記帳按「送出」會出現在第 4 頁。</p>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:48px">
+
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="font:500 20px 'Noto Sans TC',sans-serif"><span style="font-family:Outfit;color:hsl(38 90% 70%)">1</span>　計算機</div>
+<dc-import name="Widget" page="calc" hint-size="352px,468px"></dc-import>
+<ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.7;color:hsl(220 15% 78%)">
+<li>上排算式、下排即時結果，按等號前就看得到答案</li>
+<li>MC、M+、M−、MR 一排；有記憶時左上顯示「M 金額」</li>
+<li>十進位精確運算，不會出現 0.1＋0.2 的誤差</li>
+</ul>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="font:500 20px 'Noto Sans TC',sans-serif"><span style="font-family:Outfit;color:hsl(38 90% 70%)">2</span>　匯率</div>
+<dc-import name="Widget" page="fx" hint-size="352px,468px"></dc-import>
+<ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.7;color:hsl(220 15% 78%)">
+<li>點幣別切換；⇄ 換方向（台幣→外幣／外幣→台幣）</li>
+<li>「取計算」把第 1 頁的結果帶過來換算</li>
+<li>匯率是示意數字；來源預定臺灣銀行牌告，每天更新</li>
+</ul>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="font:500 20px 'Noto Sans TC',sans-serif"><span style="font-family:Outfit;color:hsl(38 90% 70%)">3</span>　記帳（倬姬帳本）</div>
+<dc-import name="Widget" page="ledger" hint-size="352px,468px"></dc-import>
+<ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.7;color:hsl(220 15% 78%)">
+<li>點店家 → 按金額 → 選誰付、怎麼分 → 送出</li>
+<li>店家標籤取自帳本的常用店家，依使用次數排序</li>
+<li>「詳細」開 APP 補日期、備註；沒網路先暫存再補送</li>
+</ul>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="font:500 20px 'Noto Sans TC',sans-serif"><span style="font-family:Outfit;color:hsl(38 90% 70%)">4</span>　紀錄</div>
+<dc-import name="Widget" page="records" hint-size="352px,468px"></dc-import>
+<ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.7;color:hsl(220 15% 78%)">
+<li>最近 10 筆，可上下捲；上方是倬預付餘額</li>
+<li>點任一筆開 APP 修改或刪除</li>
+<li>網站或語音記的帳也會出現（同一個資料庫）</li>
+</ul>
+</div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

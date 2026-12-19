@@ -8,17 +8,24 @@
 
 ## 任務
 - [x] 具體化想法、比對相似專案，寫 docs/PLAN.md
-- [ ] 倬回答 PLAN.md 第 7 節 Q1～Q4（形式、定位、勾選建議項目、顯示名稱）
+- [x] 倬定案形式與核心：Android 原生；桌面小工具 4 頁（計算機含 M+／M−／MR、匯率、記帳連倬姬帳本、最近紀錄）（2026-12-19）
+- [ ] 倬確認小工具版面設計稿（docs/design/，claude.ai artifact 6RceAUjCN3FoBYNAmMpVz5）
 - [ ] 依回答定案 MVP；若選 Android，走 `hoonsor-android-app` 第 1 階段（FEATURES 確認）
 - [x] 資料夾改名為 113-HoonsorCalculator；PLAN.md／AGENTS.md 程式碼位置改成本資料夾
 
 ## 下一步
-- 等倬回答 `docs/PLAN.md` 第 7 節四個問題，再定案技術棧與 MVP
+- 等倬看設計稿 https://claude.ai/artifact/6RceAUjCN3FoBYNAmMpVz5 並回答待確認問題，再寫 docs/FEATURES.md、docs/DESIGN.md，然後建骨架
 
 ## ♻️ 可回收候選
 - 中文口語算式解析（「三千五乘以一點零五」→ 算式）：實作後評估回收進 44 號
 
 ## 交接紀錄
+### 2026-12-19／電腦 A（小工具版面）
+- 完成：Claude Design 畫出 4×5 桌面小工具 4 頁互動設計稿，原始檔備份在 docs/design/
+- 決定＋原因：倬指定 Android 原生、桌面小工具、右側直排分頁（仿 79 號天氣小工具）；記帳頁沿用 43 號資料模型（payer 倬/姬、split 平分/倬請/姬請、ledger_stores 店家）；色票沿用天氣 APP 深色 HSL，讓 Hoonsor 系列一致
+- 未完成：版面確認、FEATURES.md、登入方式與離線暫存待定
+- 環境注意：無
+
 ### 2026-12-18／電腦 A（規劃）
 - 完成：依 hoonsor-project-planning 第 2、3 步寫 docs/PLAN.md（17 項功能：必做 7、建議 10；技術棧兩案；比對前 3 名 25、44、43 號）
 - 決定＋原因：沒有核心目的相同的專案，不移到 _trash；差異化方向定為語音算式＋計算紙帶＋人事試算，因為單純四則運算跟手機內建重複

@@ -1,0 +1,25 @@
+{
+  "project": "113-HoonsorCalculator",
+  "id": "a1f66c30cf18",
+  "generated_at": "2026-12-18T22:25:49+08:00",
+  "llm_ok": true,
+  "similar": [
+    "108-HoonsorLauncher",
+    "25-自建高中人事業務作業系統",
+    "63-語音個人詞庫中心"
+  ],
+  "modules": [
+    "roc-date-amount-parser",
+    "android-logkit",
+    "android-auto-backup",
+    "voice-input",
+    "pwa-shell"
+  ],
+  "pitfalls": 10,
+  "risks": 5,
+  "datasets": {
+    "calculation_tape_records": 29,
+    "roc_trial_inputs": 24
+  },
+  "warnings": []
+}
