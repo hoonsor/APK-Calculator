@@ -95,8 +95,8 @@ object CalcWidget {
                     s.setWidgetPage(id, page)
                     render(ctx, id, full = false)
                     // 切到紀錄頁、或匯率太舊時，背景更新
-                    if (page == PAGE_RECORDS) { async = true; refreshRecords(ctx, pending) }
-                    else if (page == PAGE_FX && System.currentTimeMillis() - Graph.fx.lastUpdated() > FX_STALE_MS) { async = true; refreshFx(ctx, pending) }
+                    if (page == PAGE_RECORDS) refreshRecords(ctx)
+                    else if (page == PAGE_FX && System.currentTimeMillis() - Graph.fx.lastUpdated() > FX_STALE_MS) refreshFx(ctx)
                 }
                 key.startsWith("calc:") -> {
                     val k = key.removePrefix("calc:")
@@ -188,24 +188,45 @@ object CalcWidget {
         }
     }
 
-    private fun refreshRecords(ctx: Context, pending: android.content.BroadcastReceiver.PendingResult) {
+    /**
+     * 切到紀錄頁：畫面先用快取（cachedRecent），背景再抓新的。
+     * 不能把 goAsync 的 pending 留到網路抓完：同一個 receiver 的廣播是排隊處理的，
+     * 抓資料的 1～3 秒內按其他分頁都會卡住（倬 2026-12-20 實機影片：切頁慢約 3 秒）。
+     * 一分鐘內抓過就不再抓；同時只跑一個。
+     */
+    private fun refreshRecords(ctx: Context) {
+        val now = System.currentTimeMillis()
+        if (now - lastRecordsRefresh < RECORDS_FRESH_MS || !recordsRefreshing.compareAndSet(false, true)) return
         Graph.appScope.launch {
+            val started = System.currentTimeMillis()
             try {
-                runCatching { Graph.ledger.flush() }
-                runCatching { Graph.ledger.refreshRecent() }
+                if (Graph.ledger.pending().isNotEmpty()) runCatching { Graph.ledger.flush() }
+                runCatching { Graph.ledger.refreshRecent() }.onSuccess { lastRecordsRefresh = System.currentTimeMillis() }
                 notifyRecords(ctx)
-            } finally { pending.finish() }
+            } catch (e: Exception) {
+                HLog.e("Widget", "背景更新紀錄例外", e)
+            } finally {
+                recordsRefreshing.set(false)
+                HLog.i("Widget", "背景更新紀錄 ${System.currentTimeMillis() - started} ms")
+            }
         }
     }
 
-    private fun refreshFx(ctx: Context, pending: android.content.BroadcastReceiver.PendingResult) {
+    /** 匯率太舊時背景更新，同樣不擋按鍵 */
+    private fun refreshFx(ctx: Context) {
+        if (!fxRefreshing.compareAndSet(false, true)) return
         Graph.appScope.launch {
             try {
                 runCatching { Graph.fx.refresh(Graph.settings.fxCurrencies) }
                 renderAllPartial(ctx)
-            } finally { pending.finish() }
+            } finally { fxRefreshing.set(false) }
         }
     }
+
+    private val recordsRefreshing = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val fxRefreshing = java.util.concurrent.atomic.AtomicBoolean(false)
+    @Volatile private var lastRecordsRefresh = 0L
+    private const val RECORDS_FRESH_MS = 60_000L
 
     private fun notifyRecords(ctx: Context) {
         val m = AppWidgetManager.getInstance(ctx)
