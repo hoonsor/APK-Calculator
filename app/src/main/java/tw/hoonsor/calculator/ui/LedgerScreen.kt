@@ -31,7 +31,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
 import tw.hoonsor.calculator.Graph
+import tw.hoonsor.log.HLog
 import tw.hoonsor.calculator.ledgerTransfer
 import tw.hoonsor.calculator.core.Entry
 import tw.hoonsor.calculator.core.EntryDraft
@@ -49,7 +51,13 @@ import java.time.ZoneId
 private const val PAGE_SIZE = 20
 
 /** 錯誤訊息只顯示給倬看，不寫進 Log（Log 只記狀態碼，在 LedgerRepository 裡） */
-private fun msg(e: Throwable) = (e as? LedgerException)?.message ?: "發生錯誤：${e.javaClass.simpleName}"
+/** 錯誤訊息：帳本回的用原文；網路類給白話；其他記進 Log 再給類別名稱 */
+private fun msg(e: Throwable): String = when (e) {
+    is LedgerException -> e.message ?: "帳本回應錯誤"
+    is java.net.UnknownHostException, is java.net.ConnectException -> "連不上帳本，請確認網路"
+    is java.net.SocketTimeoutException, is java.io.InterruptedIOException -> "帳本回應太慢，等一下再試"
+    else -> { HLog.e("Ledger", "畫面錯誤", e); "發生錯誤：${e.javaClass.simpleName}" }
+}
 
 private fun day(iso: String?): String = runCatching {
     val d = OffsetDateTime.parse(iso).atZoneSameInstant(ZoneId.of("Asia/Taipei"))
@@ -86,7 +94,7 @@ fun LedgerScreen(req: MainActivity.Request?, consumed: () -> Unit) {
             req == null -> {}
             req.section == MainActivity.SECTION_NEW_ENTRY -> newEntry = true
             req.localId != null -> editingPending = repo.pending().firstOrNull { it.localId == req.localId }
-            req.entryId != null -> runCatching { repo.entry(req.entryId) }.onSuccess { editing = it }.onFailure { toast(msg(it)) }
+            req.entryId != null -> runCatching { repo.entry(req.entryId) }.onSuccess { editing = it }.onFailure { if (it !is CancellationException) toast(msg(it)) }
         }
         if (req != null) consumed()
     }
@@ -97,7 +105,10 @@ fun LedgerScreen(req: MainActivity.Request?, consumed: () -> Unit) {
             if (pending.any { it.error == null }) runCatching { repo.flush() }
             runCatching { repo.refreshRecent() }
             val p = repo.entries(page, PAGE_SIZE, trash)
-            entries = p.entries; total = p.total
+            entries = p.entries; total = p.total; error = null
+        } catch (e: CancellationException) {
+            // 換頁、送出後重整時舊的讀取被取消：正常，不是錯誤（倬 2026-12-20 回報出現 LeftCompositionCancellationException）
+            throw e
         } catch (e: Exception) {
             if ((e as? LedgerException)?.isUnauthorized == true) loggedIn = false
             error = msg(e)
@@ -139,7 +150,7 @@ fun LedgerScreen(req: MainActivity.Request?, consumed: () -> Unit) {
             items(entries, key = { it.id }) { e ->
                 Row2(day(e.occurredAt), e.item, e.amount, if (trash) "已刪除・點一下還原" else rowLabel(e.draft)) {
                     if (trash) scope.launch {
-                        runCatching { repo.restore(e.id) }.onSuccess { toast("已還原：${e.item}"); changed() }.onFailure { toast(msg(it)) }
+                        runCatching { repo.restore(e.id) }.onSuccess { toast("已還原：${e.item}"); changed() }.onFailure { if (it !is CancellationException) toast(msg(it)) }
                     } else editing = e
                 }
             }
@@ -172,11 +183,11 @@ fun LedgerScreen(req: MainActivity.Request?, consumed: () -> Unit) {
     }
     editing?.let { e ->
         EntryDialog("修改這筆帳", e.draft, onDismiss = { editing = null }, onDelete = {
-            scope.launch { runCatching { repo.delete(e.id) }.onSuccess { toast("已刪除，可以到垃圾桶還原"); editing = null; changed() }.onFailure { toast(msg(it)) } }
+            scope.launch { runCatching { repo.delete(e.id) }.onSuccess { toast("已刪除，可以到垃圾桶還原"); editing = null; changed() }.onFailure { if (it !is CancellationException) toast(msg(it)) } }
         }) { d ->
             scope.launch {
                 runCatching { repo.update(e.id, EntryPatch(item = d.item, amount = d.amount, payer = d.payer, split = d.split, note = d.note)) }
-                    .onSuccess { toast("已修改"); editing = null; changed() }.onFailure { toast(msg(it)) }
+                    .onSuccess { toast("已修改"); editing = null; changed() }.onFailure { if (it !is CancellationException) toast(msg(it)) }
             }
         }
     }
@@ -226,7 +237,7 @@ private fun LoginCard(onDone: () -> Unit) {
                 scope.launch {
                     runCatching { Graph.ledger.requestOtp(email) }
                         .onSuccess { sent = true; Graph.settings.ledgerEmail = email; message = "已寄出，請到信箱收驗證碼" }
-                        .onFailure { message = msg(it) }
+                        .onFailure { if (it !is CancellationException) message = msg(it) }
                     busy = false
                 }
             }
@@ -237,7 +248,7 @@ private fun LoginCard(onDone: () -> Unit) {
                         .onSuccess { m ->
                             if (m != null) { Toast.makeText(ctx, "已登入：${m.name}", Toast.LENGTH_SHORT).show(); onDone() } else message = "驗證碼不對或過期了"
                         }
-                        .onFailure { message = msg(it) }
+                        .onFailure { if (it !is CancellationException) message = msg(it) }
                     busy = false
                 }
             }

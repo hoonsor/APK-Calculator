@@ -3,6 +3,7 @@
 ## 版本歷程
 | 版本 | 日期 | 內容 |
 |---|---|---|
+| v0.1.4-dev | 2026-12-20 | APP 帳本頁有時顯示「發生錯誤：LeftCompositionCancellationException」：讀取中重整（tick／換頁）時舊的讀取被取消，catch (Exception) 把取消當錯誤顯示，且晚於新讀取的 error=null；改成取消直接拋出、成功時清掉錯誤；網路錯誤改白話、其他錯誤記 HLog |
 | v0.1.3-dev | 2026-12-20 | 小工具切到紀錄頁後再切其他頁慢約 3 秒（倬實機影片）：原因是切紀錄頁時把 goAsync 的 pending 留到網路抓完，同一個 receiver 的廣播排隊等它；改成先顯示快取、背景抓、不擋按鍵，一分鐘內不重抓、同時只抓一次（匯率背景更新同改） |
 | v0.1.2-dev | 2026-12-20 | 匯率頁「取計算」改名「帶入計算機結果」（兩行小字）；APP 帳本頁新增「＋ 倬匯入」（倬 → 姬匯入／姬 → 倬還款，寫成 43 號 kind=transfer、item「倬匯款給姬」、category「轉帳」，與網站語音解析一致）；修改既有匯款時顯示方向而不是付款／分攤；小工具紀錄的匯款只標「倬匯給姬」 |
 | v0.1.1-dev | 2026-12-19 | 倬實機回報修正：M+／M− 先把算式算完、下一個數字重新開始（原本會接在後面造成算錯）；MR 後輸入數字取代 MR 值；新增記憶紀錄（小工具點顯示區展開取代數字鍵、APP 計算頁可收合，最多 50 筆、MC 清空）；APP 更新後小工具自動重畫（原本更新後變成沒接按鍵的空版面） |
@@ -44,6 +45,12 @@
 - 中文口語算式解析（「三千五乘以一點零五」→ 算式）：實作後評估回收進 44 號
 
 ## 交接紀錄
+### 2026-12-20／電腦 A（v0.1.4 帳本頁錯誤文字）
+- 倬回報（截圖）：開 APP 帳本頁上方常出現橘紅色「發生錯誤：LeftCompositionCancellationException」，資料其實有載入
+- 原因：LedgerScreen 的 LaunchedEffect(loggedIn, page, trash, tick) 在讀取中 key 改變（送出、修改後 changed()、換頁）時，Compose 用 LeftCompositionCancellationException 取消舊的 coroutine；catch (e: Exception) 接到後寫 error，時間晚於新讀取開頭的 error=null，所以錯誤文字留著
+- 修正：catch CancellationException 直接 throw；成功時 error=null；所有 onFailure 忽略取消；msg() 網路錯誤改白話、未知錯誤寫 HLog
+- 驗證：單元測試全過、模擬器快速切分頁沒閃退；模擬器沒登入帳本（401）跑不到讀取流程，實機要倬確認錯誤不再出現
+- 教訓：Compose 的 LaunchedEffect／rememberCoroutineScope 裡 catch (Exception) 一定要先把 CancellationException 拋出去
 ### 2026-12-20／電腦 A（v0.1.3 切頁卡頓）
 - 倬回報（附影片）：點到紀錄頁後再點其他頁變很慢；影片中 3.5 秒按記帳、6.5 秒才切過去
 - 原因：CalcWidget.handle 切到紀錄頁時呼叫 refreshRecords(ctx, pending)，flush＋refreshRecent 兩次網路請求做完才 pending.finish()；manifest receiver 的廣播是一個一個處理，期間按的分頁都在排隊
