@@ -3,7 +3,7 @@
 ## 版本歷程
 | 版本 | 日期 | 內容 |
 |---|---|---|
-| v0.1.0-dev | 2026-12-19 | 第一版程式：小工具 4 頁、APP 計算／帳本／設定、語音動作 8 個、備份與 Log（分支 feat/v0.1.0，尚未合併 main、尚未發版） |
+| v0.1.0-dev | 2026-12-19 | 第一版程式：小工具 4 頁、APP 計算／帳本／設定、語音動作 8 個、備份與 Log。已合併 main（d47d3ae，tag pre-merge-v0.1.0），CI latest 已出（共用簽章，憑證 SHA-256 514ec00e…與語音總控相同）；等實機確認後再打 v0.1.0 tag |
 | v0.0.1 | 2026-12-18 | 具體化想法、比對相似專案，寫 docs/PLAN.md |
 | v0.0.0 | 2026-12-18 | 語音總控建立專案骨架（規劃中） |
 
@@ -33,10 +33,9 @@
 - [x] 資料夾改名為 113-HoonsorCalculator；PLAN.md／AGENTS.md 程式碼位置改成本資料夾
 
 ## 下一步
-- 倬執行 `D:\01-Project\36-Claude使用流程改善\setup-hoonsor-signing.ps1`（APK-Calculator 已在清單）→ 合併 feat/v0.1.0 進 main（tag pre-merge-v0.1.0）→ CI 出 latest → 倬裝正式版實機測
-- 合併後 push 語音總控 MANUAL.md（docs(manual): 收錄 Hoonsor 計算機）；發版前跑 68 號 apk-release-audit inspect --gate
+- 倬裝 latest 正式版（https://github.com/hoonsor/APK-Calculator/releases/tag/latest 的 Calculator-latest.apk）依「待實機驗證」逐項確認
 - 補 README.md 使用說明（安裝、放小工具、登入帳本、語音例句、備份還原）
-- 依實機回報調整；F11 浮動計算機視延遲決定
+- 實機確認後打 tag v0.1.0 發正式 Release；依回報調整；F11 浮動計算機視延遲決定
 
 ## ♻️ 可回收候選
 - 中文口語算式解析（「三千五乘以一點零五」→ 算式）：實作後評估回收進 44 號
@@ -47,7 +46,8 @@
 - 決定＋原因：小工具用 RemoteViews＋partiallyUpdateAppWidget（Glance 每次重組整個版面，按鍵延遲高）；版面用 tools/gen_widget_layout.py 產生（55 個按鍵手寫容易錯）；匯率走 FinMind 公開 API（臺銀官網有防機器人驗證，不繞過）；KRW 臺銀沒有即期價，自動改用現金價並標示；未登入送出也先存手機、清空金額（避免按兩次重複記帳）；備份不含帳本登入（Keystore 金鑰換機解不開）
 - 放棄＋原因：Glance（延遲）；直接抓臺銀 CSV（防機器人）；打包 Outfit 字型（RemoteViews 不能用）
 - 子代理：計算／匯率核心、帳本連線各派一個，主線整合並重跑測試
-- 未完成：README、合併 main、發版檢查、實機驗證、F11
+- 未完成：README、實機驗證、F11
+- 合併（同日晚）：倬第一次跑簽章腳本時清單沒有本 repo（我把加入清單的 commit 誤放在 36 號 docs/watchdog-overview 分支，已 cherry-pick 到 36 號 main f7f7702）；倬重跑後 4 個 SIGNING_ Secrets 就位 → tag pre-merge-v0.1.0、fast-forward 合併 main、CI 成功；68 號 apk-release-audit inspect --gate：high 0、medium 1（allowBackup 未關，刻意保留給系統自動備份）；語音總控說明書計算機章節已在 origin/main，manual_coverage_check --github 全過
 - 環境注意：JAVA_HOME 用 `C:\Users\hoonsor\.jdks\jbr-21.0.11`；模擬器 VHTest；FinMind 免 token 一次只能查一個幣別，資料通常晚一天
 ### 2026-12-19／電腦 A（小工具版面）
 - 完成：Claude Design 畫出 4×5 桌面小工具 4 頁互動設計稿，原始檔備份在 docs/design/
