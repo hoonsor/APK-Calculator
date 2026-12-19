@@ -283,10 +283,14 @@ object CalcWidget {
         val store = s.draftStore
         if (toast != null) {
             v.setTextViewText(R.id.led_store, toast)
+            v.setInt(R.id.led_store, "setMaxLines", 2)
+            v.setTextViewTextSize(R.id.led_store, android.util.TypedValue.COMPLEX_UNIT_SP, 12f)
             v.setTextColor(R.id.led_store, ctx.getColor(if (toast.startsWith("✓") || toast.startsWith("⏳")) R.color.ok_ink else R.color.amber))
             v.setTextViewText(R.id.led_amount, "")
         } else {
             v.setTextViewText(R.id.led_store, store.ifBlank { "選店家" })
+            v.setInt(R.id.led_store, "setMaxLines", 1)
+            v.setTextViewTextSize(R.id.led_store, android.util.TypedValue.COMPLEX_UNIT_SP, 14f)
             v.setTextColor(R.id.led_store, ctx.getColor(R.color.ink_soft))
             v.setTextViewText(R.id.led_amount, "$ " + (s.draftAmount.toIntOrNull()?.let { "%,d".format(it) } ?: "0"))
         }
@@ -318,7 +322,7 @@ object CalcWidget {
 
     private fun bindRecords(ctx: Context, v: RemoteViews) {
         val bal = Graph.ledger.cachedBalance()
-        v.setTextViewText(R.id.rec_balance, bal?.let { (if (it >= 0) "+" else "−") + "%,d".format(kotlin.math.abs(it)) } ?: "—")
+        v.setTextViewText(R.id.rec_balance, bal?.let { (if (it >= 0) "+" else "−") + "%,d".format(kotlin.math.abs(it)) } ?: if (Graph.ledger.isLoggedIn()) "—" else "未登入")
         v.setTextViewText(R.id.rec_empty, if (Graph.ledger.isLoggedIn()) "還沒有紀錄" else "還沒登入倬姬帳本\n點這裡打開 APP 登入")
     }
 

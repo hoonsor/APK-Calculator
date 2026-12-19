@@ -1,0 +1,168 @@
+{
+  "app": "Hoonsor 計算機",
+  "package": "tw.hoonsor.calculator",
+  "description": "計算機（十進位精確運算）、臺灣銀行即期匯率換算（台幣換外幣用即期賣出、外幣換台幣用即期買入），以及查倬姬帳本最近的記帳與倬預付餘額。記帳本身請用倬姬帳本的語音記帳。",
+  "api": 1,
+  "version": "0.1.0",
+  "actions": [
+    {
+      "examples": [
+        "幫我算三千五乘以一點零五再減兩百",
+        "一萬兩千除以三是多少",
+        "八百五打八折多少",
+        "兩千三加四百五十加一千二"
+      ],
+      "name": "calc_evaluate",
+      "description": "算一個算式並唸出結果，用十進位精確運算（金額不會有 0.1＋0.2 的誤差）。expression 用阿拉伯數字與 + - * / % 或 × ÷ −，例如「3500*1.05-200」；口語數字請先轉成阿拉伯數字。",
+      "risk": "read",
+      "title": "計算",
+      "params": {
+        "type": "object",
+        "properties": {"expression": {
+          "description": "要算的算式，例如 3500*1.05-200、12000/3、850*0.8",
+          "type": "string"
+        }},
+        "required": ["expression"]
+      }
+    },
+    {
+      "examples": [
+        "一萬塊台幣可以換多少日圓",
+        "五萬日圓是多少台幣",
+        "三百美金多少台幣",
+        "兩千人民幣換台幣多少"
+      ],
+      "name": "fx_convert",
+      "description": "用臺灣銀行即期匯率換算金額：台幣換外幣用即期賣出、外幣換台幣用即期買入；臺銀沒有即期價的幣別（如韓元）改用現金價並會說明。from、to 其中一個必須是 TWD。匯率每天更新，沒網路時用上次的並說是哪一天的。",
+      "risk": "read",
+      "title": "匯率換算",
+      "params": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "description": "金額，例如 10000",
+            "type": "number"
+          },
+          "from": {
+            "description": "原本的幣別，預設 TWD；幣別代碼：TWD、USD、JPY、KRW、CNY、EUR、HKD、THB、GBP、AUD、SGD 等臺銀有掛牌的幣別",
+            "type": "string"
+          },
+          "to": {
+            "description": "要換成的幣別，預設 TWD；幣別代碼：TWD、USD、JPY、KRW、CNY、EUR、HKD、THB、GBP、AUD、SGD 等臺銀有掛牌的幣別",
+            "type": "string"
+          }
+        },
+        "required": ["amount"]
+      }
+    },
+    {
+      "examples": [
+        "日圓現在匯率多少",
+        "美金今天多少",
+        "韓元匯率"
+      ],
+      "name": "fx_rate",
+      "description": "唸某個幣別今天的臺灣銀行即期買入與即期賣出匯率（沒有即期價就唸現金價）。",
+      "risk": "read",
+      "title": "查匯率",
+      "params": {
+        "type": "object",
+        "properties": {"currency": {
+          "description": "幣別代碼：TWD、USD、JPY、KRW、CNY、EUR、HKD、THB、GBP、AUD、SGD 等臺銀有掛牌的幣別",
+          "type": "string"
+        }},
+        "required": ["currency"]
+      }
+    },
+    {
+      "examples": [
+        "最近記了什麼帳",
+        "剛剛那筆帳有記到嗎",
+        "唸最近五筆記帳"
+      ],
+      "name": "ledger_recent",
+      "description": "唸倬姬帳本最近幾筆記帳（日期、店家、金額、誰付、怎麼分），還沒送出的會說「待送出」。要記一筆新的帳請用倬姬帳本的語音記帳。",
+      "risk": "read",
+      "title": "最近的記帳",
+      "params": {
+        "type": "object",
+        "properties": {"count": {
+          "maximum": 10,
+          "description": "要唸幾筆，預設 3",
+          "type": "integer",
+          "minimum": 1
+        }},
+        "required": []
+      }
+    },
+    {
+      "examples": [
+        "帳本現在誰欠誰",
+        "我預付了多少",
+        "現在要還姬多少錢"
+      ],
+      "name": "ledger_balance",
+      "description": "唸倬姬帳本目前的倬預付餘額：正數是倬多付、負數是倬欠姬。",
+      "risk": "read",
+      "title": "倬預付餘額",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "examples": [
+        "備份計算機",
+        "把計算機設定存一份"
+      ],
+      "name": "backup_export",
+      "description": "把計算機的設定（店家按鈕、幣別、記憶值、待送出的帳）備份到下載資料夾。",
+      "risk": "reversible",
+      "title": "備份計算機設定",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    },
+    {
+      "examples": [
+        "還原計算機的備份",
+        "匯入計算機設定"
+      ],
+      "name": "backup_import",
+      "description": "開啟檔案選擇畫面，從備份檔還原計算機設定；會覆蓋目前設定（匯入前先自動備份），一定會先問確定。",
+      "risk": "destructive",
+      "title": "匯入計算機備份",
+      "params": {
+        "type": "object",
+        "properties": {"mode": {
+          "description": "replace＝取代（預設）、merge＝合併",
+          "type": "string",
+          "enum": [
+            "replace",
+            "merge"
+          ]
+        }},
+        "required": []
+      }
+    },
+    {
+      "examples": [
+        "把計算機的 Log 傳上去",
+        "計算機剛剛怪怪的，把紀錄傳給電腦",
+        "上傳計算機的 Log"
+      ],
+      "name": "log_upload",
+      "description": "把計算機的問題排查紀錄（Log）存到備份資料夾，Dropsync 同步後電腦上的 Claude 就能直接讀。",
+      "risk": "reversible",
+      "title": "上傳 Log",
+      "params": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      }
+    }
+  ]
+}

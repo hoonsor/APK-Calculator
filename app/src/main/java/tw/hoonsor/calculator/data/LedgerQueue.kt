@@ -59,6 +59,16 @@ class LedgerQueue(private val file: File, private val now: () -> Long = System::
         return item
     }
 
+    /** 還原備份用：把備份裡的待送出併進來（同 localId 不重複），回傳新增幾筆 */
+    @Synchronized
+    fun mergeAll(items: List<QueuedDraft>): Int {
+        val list = read()
+        val have = list.map { it.localId }.toSet()
+        val add = items.filter { it.localId !in have }
+        if (add.isNotEmpty()) write((list + add).sortedBy { it.createdAt })
+        return add.size
+    }
+
     /** 全部（含被拒收的），依放入時間由舊到新 */
     @Synchronized
     fun pending(): List<QueuedDraft> = read()

@@ -3,27 +3,52 @@
 ## 版本歷程
 | 版本 | 日期 | 內容 |
 |---|---|---|
+| v0.1.0-dev | 2026-12-19 | 第一版程式：小工具 4 頁、APP 計算／帳本／設定、語音動作 8 個、備份與 Log（分支 feat/v0.1.0，尚未合併 main、尚未發版） |
 | v0.0.1 | 2026-12-18 | 具體化想法、比對相似專案，寫 docs/PLAN.md |
 | v0.0.0 | 2026-12-18 | 語音總控建立專案骨架（規劃中） |
 
 ## 任務
 - [x] 具體化想法、比對相似專案，寫 docs/PLAN.md
 - [x] 倬定案形式與核心：Android 原生；桌面小工具 4 頁（計算機含 M+／M−／MR、匯率、記帳連倬姬帳本、最近紀錄）（2026-12-19）
-- [ ] 倬確認小工具版面設計稿（docs/design/，claude.ai artifact 6RceAUjCN3FoBYNAmMpVz5）
+- [x] 倬確認小工具版面設計稿（2026-12-19「版面確認，可以開始動工了」）
 - [x] 倬回答：4×5、浮動計算機備案、Email 驗證碼登入、紀錄 10 筆可捲、台銀即期賣出、語音算式／紙帶／人事試算先不做（2026-12-19）
 - [x] 倬確認 docs/FEATURES.md：F12～F15 全做；匯率外幣換台幣改用即期買入（2026-12-19）
-- [ ] 倬確認設計稿第五版（匯率右上角「臺銀 12/19 即期賣出／買入」）
-- [ ] 寫 docs/DESIGN.md、docs/AGENT_API.md，建 Android 骨架
+- [x] 倬確認設計稿第五版（匯率右上角「臺銀 12/19 即期賣出／買入」）
+- [x] 寫 docs/DESIGN.md、docs/AGENT_API.md、docs/MODULE_PLAN.md，建 Android 骨架
+- [x] v0.1.0 程式：計算核心（BigDecimal）、臺銀匯率（FinMind）、帳本連線＋離線佇列、小工具 4 頁、APP 三分頁、Agent API 8 個動作、備份四件套＋每日自動備份、Log、健康檢查、API 測試台
+- [x] 語音總控說明書新增「Hoonsor 計算機」一章（D:\dev\APK-VoiceHub，本機 commit，尚未 push）
+- [ ] 倬執行 setup-hoonsor-signing.ps1（清單已加 hoonsor/APK-Calculator），讓 CI 用共用簽章
+- [ ] 合併 feat/v0.1.0 進 main（先打 tag pre-merge-v0.1.0）→ CI 產生 latest；之後 push 語音總控說明書
+- [ ] 倬實機確認（勾選清單見下方「待實機驗證」）
+- [ ] F11 浮動計算機（小工具按鍵若在 OPPO 上明顯延遲才做）
+
+## 待實機驗證（OPPO Reno 14F／ColorOS）
+- [ ] 小工具 4×5 放上桌面後，按鍵字沒被切、按下去 0.1 秒內有反應
+- [ ] 帳本 Email 驗證碼登入；關掉 APP 重開仍是登入（Keystore）
+- [ ] 小工具送出一筆 → 倬姬帳本網站看得到、金額與分攤正確；餘額與網站一致
+- [ ] 飛航模式送出 → 紀錄頁顯示「待送出」→ 開網路後自動補送、不重複
+- [ ] 「其他」店名小視窗在 ColorOS 桌面能正常跳出鍵盤
+- [ ] 語音總控說「一萬台幣換多少日圓」「帳本誰欠誰」能回答（需 ColorOS 關聯啟動）
+- [ ] 每日自動備份出現在 Documents/HoonsorBackup/Calculator/
 - [x] 資料夾改名為 113-HoonsorCalculator；PLAN.md／AGENTS.md 程式碼位置改成本資料夾
 
 ## 下一步
-- 等倬確認設計稿第五版；確認後寫 DESIGN.md、AGENT_API.md，建骨架（Gradle JDK 固定 jbr-21，見開工包第 3 節）
-- 查 43 號網站正式網址與 API 給 APP 用的方式
+- 倬執行 `D:\01-Project\36-Claude使用流程改善\setup-hoonsor-signing.ps1`（APK-Calculator 已在清單）→ 合併 feat/v0.1.0 進 main（tag pre-merge-v0.1.0）→ CI 出 latest → 倬裝正式版實機測
+- 合併後 push 語音總控 MANUAL.md（docs(manual): 收錄 Hoonsor 計算機）；發版前跑 68 號 apk-release-audit inspect --gate
+- 補 README.md 使用說明（安裝、放小工具、登入帳本、語音例句、備份還原）
+- 依實機回報調整；F11 浮動計算機視延遲決定
 
 ## ♻️ 可回收候選
 - 中文口語算式解析（「三千五乘以一點零五」→ 算式）：實作後評估回收進 44 號
 
 ## 交接紀錄
+### 2026-12-19／電腦 A（v0.1.0 實作）
+- 完成：v0.1.0 全部程式（見任務）；單元測試 98 個全過（計算 48、匯率 14、帳本 21、Manifest 2、HLog 13）；模擬器（API 37）實測：小工具放上桌面、計算 12+3×4=24、M+、匯率 TWD→JPY 用即期賣出 0.2075、⇄ 改即期買入 0.2035、其他店名小視窗、未登入送出進佇列、紀錄頁顯示待送出、點紀錄開 APP 修改、API 測試台 calc_evaluate／fx_convert 正確；按鍵重畫 <50 ms
+- 決定＋原因：小工具用 RemoteViews＋partiallyUpdateAppWidget（Glance 每次重組整個版面，按鍵延遲高）；版面用 tools/gen_widget_layout.py 產生（55 個按鍵手寫容易錯）；匯率走 FinMind 公開 API（臺銀官網有防機器人驗證，不繞過）；KRW 臺銀沒有即期價，自動改用現金價並標示；未登入送出也先存手機、清空金額（避免按兩次重複記帳）；備份不含帳本登入（Keystore 金鑰換機解不開）
+- 放棄＋原因：Glance（延遲）；直接抓臺銀 CSV（防機器人）；打包 Outfit 字型（RemoteViews 不能用）
+- 子代理：計算／匯率核心、帳本連線各派一個，主線整合並重跑測試
+- 未完成：README、合併 main、發版檢查、實機驗證、F11
+- 環境注意：JAVA_HOME 用 `C:\Users\hoonsor\.jdks\jbr-21.0.11`；模擬器 VHTest；FinMind 免 token 一次只能查一個幣別，資料通常晚一天
 ### 2026-12-19／電腦 A（小工具版面）
 - 完成：Claude Design 畫出 4×5 桌面小工具 4 頁互動設計稿，原始檔備份在 docs/design/
 - 決定＋原因：倬指定 Android 原生、桌面小工具、右側直排分頁（仿 79 號天氣小工具）；記帳頁沿用 43 號資料模型（payer 倬/姬、split 平分/倬請/姬請、ledger_stores 店家）；色票沿用天氣 APP 深色 HSL，讓 Hoonsor 系列一致

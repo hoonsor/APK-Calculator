@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/rec_row"
+    android:layout_width="match_parent" android:layout_height="36dp" android:orientation="horizontal"
+    android:gravity="center_vertical" android:paddingStart="4dp" android:paddingEnd="4dp">
+    <TextView android:id="@+id/rec_date" android:layout_width="44dp" android:layout_height="wrap_content"
+        android:textSize="12sp" android:textColor="@color/mute" android:maxLines="1" />
+    <TextView android:id="@+id/rec_store" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:textSize="13sp" android:textColor="@color/ink" android:maxLines="1" android:ellipsize="end" />
+    <TextView android:id="@+id/rec_amount" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginStart="6dp" android:textSize="15sp" android:textColor="@color/ink" android:maxLines="1" />
+</LinearLayout>

@@ -184,6 +184,9 @@ class LedgerRepository(
     /** 佇列內容（APP 顯示「待送出」、修改或刪除用） */
     fun pending(): List<QueuedDraft> = queue.pending()
 
+    /** 還原備份：待送出的帳併回佇列（不會重複），回傳新增幾筆 */
+    fun importPending(items: List<QueuedDraft>): Int = queue.mergeAll(items)
+
     fun removePending(localId: String): Boolean = queue.remove(localId)
 
     /** 修改待送出的帳；會清掉拒收標記，下次 flush 重送 */

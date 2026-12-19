@@ -87,12 +87,14 @@ class Settings(context: Context) {
         p.all.toSortedMap().forEach { (k, v) -> if (!k.startsWith("w_page_") && !k.startsWith("d_toast")) put(k, v) }
     }
 
-    fun import(o: JSONObject) {
+    /** merge＝false 時先清掉現有設定（小工具停的頁保留） */
+    fun import(o: JSONObject, merge: Boolean = true) {
         val e = p.edit()
+        if (!merge) p.all.keys.filterNot { it.startsWith("w_page_") }.forEach { e.remove(it) }
         o.keys().forEach { k ->
             when (val v = o.get(k)) {
                 is Boolean -> e.putBoolean(k, v)
-                is Int -> if (k.startsWith("w_page_")) e.putInt(k, v) else e.putInt(k, v)
+                is Int -> e.putInt(k, v)
                 is Long -> e.putLong(k, v)
                 is Number -> e.putLong(k, v.toLong())
                 else -> e.putString(k, v.toString())

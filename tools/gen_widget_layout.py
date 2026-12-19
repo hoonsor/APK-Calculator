@@ -36,7 +36,8 @@ def key(page, label, w='0dp', h='match_parent', weight='1'):
     return (f'<TextView android:id="@+id/{i}" android:layout_width="{w}" android:layout_height="{h}" android:layout_weight="{weight}" '
             f'android:layout_margin="3dp" android:background="@drawable/{bg}" android:gravity="center" android:text="{label}" '
             f'android:textColor="@color/{color}" android:textSize="{size}sp" android:fontFamily="{font}" android:includeFontPadding="false" '
-            f'android:maxLines="1" />')
+            f'android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="{size}sp" '
+            f'android:autoSizeStepGranularity="1sp" android:padding="2dp" />')
 
 def row(items, h='0dp', weight='1'):
     return f'<LinearLayout android:layout_width="match_parent" android:layout_height="{h}" android:layout_weight="{weight}" android:orientation="horizontal">' + ''.join(items) + '</LinearLayout>'
@@ -84,7 +85,7 @@ fx = ('<LinearLayout android:layout_width="match_parent" android:layout_height="
 stores = row([chip(f'st{i}', bg='bg_chip_st') for i in range(5)], h='wrap_content', weight='0') + \
          row([chip('st5', bg='bg_chip_st'), chip('st6', bg='bg_chip_st'), chip('led_other', '其他　輸入店名', 'bg_oth', 'accent', weight='3')], h='wrap_content', weight='0')
 paysplit = row([chip('pay_z', '倬付', 'bg_chip_pay', 'amber_soft'), chip('pay_j', '姬付', 'bg_chip_pay', 'amber_soft'),
-                '<View android:layout_width="6dp" android:layout_height="1dp" />',
+                '<FrameLayout android:layout_width="6dp" android:layout_height="1dp" />',
                 chip('sp_h', '平分', 'bg_chip_sp', 'violet_soft'), chip('sp_z', '倬請', 'bg_chip_sp', 'violet_soft'), chip('sp_j', '姬請', 'bg_chip_sp', 'violet_soft')],
                h='wrap_content', weight='0')
 left = ''.join(row([key('ledger', k) for k in r]) for r in [['7', '8', '9'], ['4', '5', '6'], ['1', '2', '3'], ['00', '0', '詳細']])
