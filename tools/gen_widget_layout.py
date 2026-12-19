@@ -9,7 +9,7 @@ keys = []  # (page, label, id)
 def kid(page, label):
     names = {'+': 'plus', '−': 'minus', '×': 'times', '÷': 'div', '%': 'pct', '±': 'neg', '⌫': 'back', 'C': 'clear',
              '=': 'eq', '.': 'dot', '00': 'dzero', 'MC': 'mc', 'M+': 'mplus', 'M−': 'mminus', 'MR': 'mr', '⇄': 'swap',
-             '取計算': 'take', '送出': 'send', '詳細': 'detail'}
+             '帶入計算機結果': 'take', '送出': 'send', '詳細': 'detail'}
     n = f"k_{page}_{names.get(label, label)}"
     keys.append((page, label, n))
     return n
@@ -21,7 +21,8 @@ def style(label):
     if label == '=': return 'bg_key_eq', 'on_strong', 36, 'sans-serif-medium'
     if label == '送出': return 'bg_key_send', 'on_strong', 20, 'sans-serif-medium'
     if label in ('MC', 'M+', 'M−', 'MR'): return 'bg_key_mem', 'ink_soft', 17, 'sans-serif'
-    if label in ('取計算', '詳細'): return 'bg_key', 'accent', 19, 'sans-serif'
+    if label == '帶入計算機結果': return 'bg_key', 'accent', 13, 'sans-serif'
+    if label == '詳細': return 'bg_key', 'accent', 19, 'sans-serif'
     if label in ('⌫', 'C', '%', '±'): return 'bg_key', 'accent', 28, 'sans-serif'
     return 'bg_key', 'ink', 33, 'sans-serif'
 
@@ -33,10 +34,11 @@ def key(page, label, w='0dp', h='match_parent', weight='1'):
         return (f'<ImageView android:id="@+id/{i}" android:layout_width="{w}" android:layout_height="{h}" android:layout_weight="{weight}" '
                 f'android:layout_margin="3dp" android:background="@drawable/{bg}" android:src="@drawable/{src}" android:scaleType="center" '
                 f'android:tint="@color/{color}" android:contentDescription="{"刪除" if label == "⌫" else "換方向"}" />')
+    text, lines = ('帶入\\n計算機結果', 2) if label == '帶入計算機結果' else (label, 1)
     return (f'<TextView android:id="@+id/{i}" android:layout_width="{w}" android:layout_height="{h}" android:layout_weight="{weight}" '
-            f'android:layout_margin="3dp" android:background="@drawable/{bg}" android:gravity="center" android:text="{label}" '
+            f'android:layout_margin="3dp" android:background="@drawable/{bg}" android:gravity="center" android:text="{text}" '
             f'android:textColor="@color/{color}" android:textSize="{size}sp" android:fontFamily="{font}" android:includeFontPadding="false" '
-            f'android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="{size}sp" '
+            f'android:maxLines="{lines}" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="{8 if lines > 1 else 11}sp" android:autoSizeMaxTextSize="{size}sp" '
             f'android:autoSizeStepGranularity="1sp" android:padding="2dp" />')
 
 def row(items, h='0dp', weight='1'):
@@ -88,7 +90,7 @@ fx = ('<LinearLayout android:layout_width="match_parent" android:layout_height="
       + tv('fx_result', 30, 'accent', 'android:gravity="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="30sp"', w='match_parent', h='40dp')
       + '</LinearLayout>'
       + '<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="5dp">' + fx_chips + '</LinearLayout>'
-      + grid('fx', [['7', '8', '9', '⌫'], ['4', '5', '6', 'C'], ['1', '2', '3', '⇄'], ['00', '0', '.', '取計算']])
+      + grid('fx', [['7', '8', '9', '⌫'], ['4', '5', '6', 'C'], ['1', '2', '3', '⇄'], ['00', '0', '.', '帶入計算機結果']])
       + '</LinearLayout>')
 
 stores = row([chip(f'st{i}', bg='bg_chip_st') for i in range(5)], h='wrap_content', weight='0') + \

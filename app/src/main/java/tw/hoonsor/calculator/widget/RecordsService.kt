@@ -37,6 +37,7 @@ class RecordsService : RemoteViewsService() {
             val tag = when {
                 r.error != null -> "被拒收"
                 r.pending -> "待送出"
+                r.kind == tw.hoonsor.calculator.core.Kind.TRANSFER -> r.label // 「倬匯給姬」不用再加「倬付」
                 else -> r.payer.label + "付・" + r.label
             }
             val sb = SpannableStringBuilder(r.item).append("  ")

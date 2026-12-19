@@ -146,7 +146,7 @@ object CalcWidget {
             "C" -> a = ""
             "⇄" -> s.fxTwdToForeign = !s.fxTwdToForeign
             "." -> if (!a.contains('.')) a = (a.ifEmpty { "0" }) + "."
-            "取計算" -> a = CalcEngine.evaluate(s.calc.expr)?.abs()?.let { CalcEngine.raw(it) } ?: a
+            "帶入計算機結果" -> a = CalcEngine.evaluate(s.calc.expr)?.abs()?.let { CalcEngine.raw(it) } ?: a
             else -> a = if (a == "0") k.trimStart('0').ifEmpty { "0" } else a + k
         }
         s.fxAmount = a.take(12)

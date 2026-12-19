@@ -52,6 +52,14 @@ class LedgerTest {
         assertEquals(-300, delta(300, Person.JI, Split.ZHUO))  // 姬付、倬請：倬欠全額
     }
 
+    @Test fun 倬的例子_匯入200再倬付100平分() {
+        // 倬 2026-12-20 問：初始 200，倬付 100 平分 → 250（姬欠倬的 50 加進預付餘額）
+        val balance = delta(200, Person.ZHUO, Split.HALF, Kind.TRANSFER) + delta(100, Person.ZHUO, Split.HALF)
+        assertEquals(250, balance)
+        // 對照：姬付 100 平分 → 150（從倬的預付扣掉倬那一半）
+        assertEquals(150, delta(200, Person.ZHUO, Split.HALF, Kind.TRANSFER) + delta(100, Person.JI, Split.HALF))
+    }
+
     @Test fun transferCases() {
         assertEquals(1000, delta(1000, Person.ZHUO, Split.HALF, Kind.TRANSFER))
         assertEquals(-1000, delta(1000, Person.JI, Split.ZHUO, Kind.TRANSFER)) // 匯款不看 split

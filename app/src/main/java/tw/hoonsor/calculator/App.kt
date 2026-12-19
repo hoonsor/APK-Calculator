@@ -6,6 +6,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import tw.hoonsor.calculator.core.EntryDraft
+import tw.hoonsor.calculator.core.Kind
 import tw.hoonsor.calculator.core.Person
 import tw.hoonsor.calculator.core.Split
 import tw.hoonsor.calculator.data.AddResult
@@ -58,6 +59,24 @@ object Graph {
             is AddResult.NotLoggedIn -> "⏳ 已存手機，登入帳本後補送：$tail"
             is AddResult.Rejected -> "帳本不收：${r.message}"
         }
+    }
+}
+
+/**
+ * 匯款／還款（43 號帳本的 kind=transfer，格式跟網站一致）：
+ * 倬 → 姬＝倬匯入金額，倬預付餘額加全額；姬 → 倬＝姬還款，餘額減全額。
+ */
+suspend fun Graph.ledgerTransfer(amount: Int, from: Person, note: String? = null): String {
+    val draft = EntryDraft(
+        item = if (from == Person.ZHUO) "倬匯款給姬" else "姬還款給倬",
+        amount = amount, payer = from, split = Split.HALF, kind = Kind.TRANSFER, category = "轉帳", note = note,
+    )
+    val tail = "${draft.item} $${"%,d".format(amount)}"
+    return when (val r = ledger.add(draft, emptyList())) {
+        is AddResult.Sent -> "✓ 已送出：$tail"
+        is AddResult.Queued -> { Jobs.flushWhenOnline(app); "⏳ 沒網路，已存手機：$tail" }
+        is AddResult.NotLoggedIn -> "⏳ 已存手機，登入帳本後補送：$tail"
+        is AddResult.Rejected -> "帳本不收：${r.message}"
     }
 }
 

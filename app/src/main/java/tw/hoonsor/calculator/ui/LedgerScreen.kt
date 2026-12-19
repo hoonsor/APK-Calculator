@@ -32,8 +32,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import tw.hoonsor.calculator.Graph
+import tw.hoonsor.calculator.ledgerTransfer
 import tw.hoonsor.calculator.core.Entry
 import tw.hoonsor.calculator.core.EntryDraft
+import tw.hoonsor.calculator.core.Kind
 import tw.hoonsor.calculator.core.EntryPatch
 import tw.hoonsor.calculator.core.Person
 import tw.hoonsor.calculator.core.Split
@@ -72,6 +74,7 @@ fun LedgerScreen(req: MainActivity.Request?, consumed: () -> Unit) {
     var editing by remember { mutableStateOf<Entry?>(null) }
     var editingPending by remember { mutableStateOf<QueuedDraft?>(null) }
     var newEntry by remember { mutableStateOf(false) }
+    var newTransfer by remember { mutableStateOf(false) }
     val pending = remember(tick) { repo.pending() }
     val balance = remember(tick) { repo.cachedBalance() }
 
@@ -109,14 +112,17 @@ fun LedgerScreen(req: MainActivity.Request?, consumed: () -> Unit) {
                     Text("倬預付餘額", color = Palette.mute, fontSize = 12.sp)
                     Text(balance?.let { (if (it >= 0) "+" else "−") + "%,d".format(kotlin.math.abs(it)) } ?: "—", color = Palette.okInk, fontSize = 28.sp)
                 }
-                Btn("＋ 記一筆", primary = true) { newEntry = true }
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Btn("＋ 記一筆", primary = true) { newEntry = true }
+                    Btn("＋ 倬匯入") { newTransfer = true }
+                }
             }
         }
         if (!loggedIn) item { LoginCard { loggedIn = true; changed() } }
         if (pending.isNotEmpty()) {
             item { Text("待送出 ${pending.size} 筆（連上網、登入後自動補送）", color = Palette.amber, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp)) }
             items(pending, key = { it.localId }) { q ->
-                Row2(day(q.draft.occurredAt), q.draft.item, q.draft.amount, q.error?.let { "被拒收：$it" } ?: "待送出・${q.draft.payer.label}付・${q.draft.split.label}", warn = true) { editingPending = q }
+                Row2(day(q.draft.occurredAt), q.draft.item, q.draft.amount, q.error?.let { "被拒收：$it" } ?: "待送出・${rowLabel(q.draft)}", warn = true) { editingPending = q }
             }
         }
         if (loggedIn) {
@@ -131,7 +137,7 @@ fun LedgerScreen(req: MainActivity.Request?, consumed: () -> Unit) {
             if (loading && entries.isEmpty()) item { Body("讀取中…", Palette.mute, 13) }
             if (!loading && entries.isEmpty() && error == null) item { Body(if (trash) "垃圾桶是空的" else "還沒有紀錄", Palette.mute, 13) }
             items(entries, key = { it.id }) { e ->
-                Row2(day(e.occurredAt), e.item, e.amount, if (trash) "已刪除・點一下還原" else "${e.draft.payer.label}付・${tw.hoonsor.calculator.core.splitLabel(e.draft.kind, e.draft.payer, e.draft.split)}") {
+                Row2(day(e.occurredAt), e.item, e.amount, if (trash) "已刪除・點一下還原" else rowLabel(e.draft)) {
                     if (trash) scope.launch {
                         runCatching { repo.restore(e.id) }.onSuccess { toast("已還原：${e.item}"); changed() }.onFailure { toast(msg(it)) }
                     } else editing = e
@@ -154,6 +160,14 @@ fun LedgerScreen(req: MainActivity.Request?, consumed: () -> Unit) {
             val m = Graph.ledgerAdd(d.item, d.amount, d.payer.wire, d.split.wire, d.note)
             toast(m)
             if (m.startsWith("✓") || m.startsWith("⏳")) { Graph.settings.draftAmount = ""; newEntry = false; changed() }
+        }
+    }
+    if (newTransfer) EntryDialog("倬匯入金額", EntryDraft(item = "倬匯款給姬", amount = 0, payer = Person.ZHUO, kind = Kind.TRANSFER, category = "轉帳"),
+        onDismiss = { newTransfer = false }) { d ->
+        scope.launch {
+            val m = Graph.ledgerTransfer(d.amount, d.payer, d.note)
+            toast(m)
+            if (m.startsWith("✓") || m.startsWith("⏳")) { newTransfer = false; changed() }
         }
     }
     editing?.let { e ->
@@ -233,6 +247,11 @@ private fun LoginCard(onDone: () -> Unit) {
 }
 
 /** 新增／修改一筆：店家（按鈕或自己打）、金額、誰付、怎麼分、備註 */
+/** 列表的說明：消費「倬付・平分」；匯款「倬匯給姬」 */
+private fun rowLabel(d: EntryDraft): String =
+    if (d.kind == Kind.TRANSFER) tw.hoonsor.calculator.core.splitLabel(d.kind, d.payer, d.split)
+    else "${d.payer.label}付・${tw.hoonsor.calculator.core.splitLabel(d.kind, d.payer, d.split)}"
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun EntryDialog(title: String, start: EntryDraft, onDismiss: () -> Unit, onDelete: (() -> Unit)? = null, onSave: (EntryDraft) -> Unit) {
@@ -242,6 +261,7 @@ private fun EntryDialog(title: String, start: EntryDraft, onDismiss: () -> Unit,
     var split by remember { mutableStateOf(start.split) }
     var note by remember { mutableStateOf(start.note ?: "") }
     var confirmDelete by remember { mutableStateOf(false) }
+    val transfer = start.kind == Kind.TRANSFER
     val ok = item.isNotBlank() && (amount.toIntOrNull() ?: 0) > 0
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -249,16 +269,29 @@ private fun EntryDialog(title: String, start: EntryDraft, onDismiss: () -> Unit,
         title = { Text(title, color = Palette.ink, fontSize = 18.sp) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Graph.settings.storeButtons.forEach { s -> Chip(s, on = item == s) { item = s } }
-                }
-                Field(item, { item = it.take(40) }, "店家或項目")
-                Field(amount, { amount = it.filter(Char::isDigit).take(7) }, "金額", number = true)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Person.entries.forEach { p -> Chip("${p.label}付", on = payer == p, onColor = Palette.amber) { payer = p } }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Split.entries.forEach { s -> Chip(s.label, on = split == s, onColor = Palette.violet) { split = s } }
+                if (transfer) {
+                    // 匯款／還款：方向決定加或減倬預付餘額（全額），不分攤
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Chip("倬 → 姬（匯入）", on = payer == Person.ZHUO, onColor = Palette.amber) { payer = Person.ZHUO; item = "倬匯款給姬" }
+                        Chip("姬 → 倬（還款）", on = payer == Person.JI, onColor = Palette.amber) { payer = Person.JI; item = "姬還款給倬" }
+                    }
+                    Field(amount, { amount = it.filter(Char::isDigit).take(7) }, "金額", number = true)
+                    Body(
+                        if (payer == Person.ZHUO) "倬預付餘額會加上這筆的全額" else "倬預付餘額會減掉這筆的全額",
+                        Palette.mute, 12,
+                    )
+                } else {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Graph.settings.storeButtons.forEach { s -> Chip(s, on = item == s) { item = s } }
+                    }
+                    Field(item, { item = it.take(40) }, "店家或項目")
+                    Field(amount, { amount = it.filter(Char::isDigit).take(7) }, "金額", number = true)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Person.entries.forEach { p -> Chip("${p.label}付", on = payer == p, onColor = Palette.amber) { payer = p } }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Split.entries.forEach { s -> Chip(s.label, on = split == s, onColor = Palette.violet) { split = s } }
+                    }
                 }
                 Field(note, { note = it.take(100) }, "備註（可不填）")
                 if (confirmDelete) Body("確定刪除？刪掉的帳本紀錄可以到垃圾桶還原。", Palette.danger, 13)
