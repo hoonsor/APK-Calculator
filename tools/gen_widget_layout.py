@@ -65,7 +65,16 @@ calc = ('<LinearLayout android:layout_width="match_parent" android:layout_height
         tv('calc_result', 38, 'ink', 'android:gravity="end|bottom" android:fontFamily="sans-serif-light" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="16sp" android:autoSizeMaxTextSize="38sp"', w='match_parent', h='0dp', text='0').replace('android:maxLines="1"', 'android:maxLines="1" android:layout_weight="1"') +
         '</LinearLayout>'
         + row([key('calc', k, h='match_parent') for k in ('MC', 'M+', 'M−', 'MR')], h='36dp', weight='0').replace('android:orientation="horizontal">', 'android:orientation="horizontal" android:layout_marginTop="5dp">', 1)
-        + grid('calc', [['C', '⌫', '%', '÷'], ['7', '8', '9', '×'], ['4', '5', '6', '−'], ['1', '2', '3', '+'], ['±', '0', '.', '=']])
+        + grid('calc', [['C', '⌫', '%', '÷'], ['7', '8', '9', '×'], ['4', '5', '6', '−'], ['1', '2', '3', '+'], ['±', '0', '.', '=']]).replace('<LinearLayout ', '<LinearLayout android:id="@+id/calc_grid" ', 1)
+        # 記憶紀錄：點顯示區展開，取代數字鍵區；再點一次收合
+        + '<LinearLayout android:id="@+id/calc_mpanel" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" '
+          'android:orientation="vertical" android:visibility="gone" android:layout_marginTop="8dp" android:background="@drawable/bg_display" '
+          'android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="8dp" android:paddingBottom="8dp">'
+        + '<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">'
+        + tv('calc_mtitle', 13, 'amber', text='記憶紀錄') + tv('calc_mclose', 13, 'accent', 'android:gravity="end" android:layout_weight="1"', w='0dp', text='收合 ▴')
+        + '</LinearLayout>'
+        + tv('calc_mlog', 13, 'ink_soft', 'android:gravity="bottom|end" android:lineSpacingExtra="4dp" android:fontFamily="sans-serif"', w='match_parent', h='0dp').replace('android:maxLines="1"', 'android:maxLines="14" android:layout_weight="1" android:layout_marginTop="4dp"')
+        + '</LinearLayout>'
         + '</LinearLayout>')
 
 fx_chips = ''.join(row([chip(f'fx_c{r*5+c}') for c in range(5)], h='wrap_content', weight='0').replace('<LinearLayout ', f'<LinearLayout android:id="@+id/fx_row{r}" ', 1) for r in range(2))

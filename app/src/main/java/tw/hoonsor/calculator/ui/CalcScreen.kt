@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -55,6 +58,7 @@ fun CalcScreen() {
                 maxLines = 1, softWrap = false, modifier = Modifier.fillMaxWidth())
             Text("點一下複製結果", color = Palette.mute.copy(alpha = .6f), fontSize = 11.sp, modifier = Modifier.align(Alignment.End))
         }
+        if (st.memLog.isNotEmpty()) MemLog(st)
         Row(Modifier.fillMaxWidth().height(48.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("MC", "M+", "M−", "MR").forEach { k -> Key(k, Modifier.weight(1f), Palette.key.copy(alpha = .5f), Palette.inkSoft, 17) { press(k) } }
         }
@@ -72,6 +76,38 @@ fun CalcScreen() {
                         Key(k, Modifier.weight(1f).fillMaxHeight(), bg, fg, size) { press(k) }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** 記憶紀錄：預設收合成一行（最新一筆），點一下展開全部（可捲動），MC 會清空 */
+@Composable
+private fun MemLog(st: tw.hoonsor.calculator.core.CalcState) {
+    var open by remember { mutableStateOf(false) }
+    Column(
+        Modifier.fillMaxWidth().background(Palette.card, RoundedCornerShape(14.dp)).border(1.dp, Palette.line, RoundedCornerShape(14.dp))
+            .clickable { open = !open }.padding(horizontal = 14.dp, vertical = 8.dp),
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("記憶紀錄 ${st.memLog.size} 筆", color = Palette.amber, fontSize = 13.sp)
+            Text(
+                if (open) "收合 ▴" else CalcEngine.memLine(st.memLog.last()) + "　▾",
+                color = if (open) Palette.accent else Palette.inkSoft, fontSize = 13.sp, textAlign = TextAlign.End,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 8.dp),
+            )
+        }
+        if (open) {
+            val scroll = rememberScrollState(Int.MAX_VALUE)
+            Column(Modifier.fillMaxWidth().heightIn(max = 180.dp).verticalScroll(scroll).padding(top = 6.dp)) {
+                st.memLog.forEach { e ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+                        Text(CalcEngine.memLine(e), color = Palette.inkSoft, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                        Text("→ " + CalcEngine.format(e.total), color = Palette.mute, fontSize = 12.sp)
+                    }
+                }
+                Text("＝ " + CalcEngine.format(st.memory), color = Palette.amber, fontSize = 14.sp, textAlign = TextAlign.End,
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
             }
         }
     }

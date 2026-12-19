@@ -119,6 +119,82 @@ class CalcEngineTest {
         assertEquals(BigDecimal.ZERO, s.memory)
     }
 
+    @Test fun M加之後輸入數字重新開始() {
+        // 倬回報：按 M+ 後再輸入數字會接在後面
+        var s = type("5")
+        s = CalcEngine.press(s, "M+")
+        s = type("8", s)
+        assertEquals("8", s.expr)
+        s = CalcEngine.press(s, "M+")
+        assertEquals(BigDecimal("13"), s.memory)
+    }
+
+    @Test fun M加先算完算式並顯示結果() {
+        var s = type("6+7")
+        s = CalcEngine.press(s, "M+")
+        assertEquals("13", s.expr)
+        assertTrue(s.justEvaluated)
+        assertEquals("13+8", type("+8", s).expr) // 按運算子接著算
+        assertEquals("8", type("8", s).expr)      // 按數字重新開始
+    }
+
+    @Test fun M減之後輸入數字重新開始() {
+        var s = CalcEngine.press(type("20"), "M−")
+        s = type("3", s)
+        assertEquals("3", s.expr)
+        assertEquals(BigDecimal("-20"), s.memory)
+    }
+
+    @Test fun MR之後輸入數字取代() {
+        var s = CalcState(expr = "10+", memory = BigDecimal("7"))
+        s = CalcEngine.press(s, "MR")
+        assertEquals("10+7", s.expr)
+        s = type("5", s)
+        assertEquals("10+5", s.expr)
+        s = type("2", s)
+        assertEquals("10+52", s.expr) // 第二個數字才接在後面
+    }
+
+    @Test fun MR負記憶之後輸入數字取代含負號() {
+        var s = CalcEngine.press(CalcState(expr = "3×", memory = BigDecimal("-2")), "MR")
+        s = type("4", s)
+        assertEquals("3×4", s.expr)
+    }
+
+    @Test fun 空算式按M加不記錄() {
+        val s = CalcEngine.press(CalcState(), "M+")
+        assertTrue(s.memLog.isEmpty())
+    }
+
+    @Test fun 記憶紀錄() {
+        var s = CalcEngine.press(type("6+7"), "M+")
+        s = CalcEngine.press(type("8", s), "M+")
+        s = CalcEngine.press(type("2×3", s), "M−")
+        assertEquals(3, s.memLog.size)
+        assertEquals("M+ 13（6+7）", CalcEngine.memLine(s.memLog[0]))
+        assertEquals("M+ 8", CalcEngine.memLine(s.memLog[1]))
+        assertEquals("M${M} 6（2×3）", CalcEngine.memLine(s.memLog[2]))
+        assertEquals(BigDecimal("15"), s.memLog[2].total)
+        assertEquals(BigDecimal("15"), s.memory)
+        // 存檔再讀回一樣
+        assertEquals(s.memLog, CalcEngine.decodeMemLog(CalcEngine.encodeMemLog(s.memLog)))
+        s = CalcEngine.press(s, "MC")
+        assertTrue(s.memLog.isEmpty())
+        assertEquals(BigDecimal.ZERO, s.memory)
+    }
+
+    @Test fun 記憶紀錄最多50筆() {
+        var s = CalcState()
+        repeat(60) { s = CalcEngine.press(type("1", s), "M+") }
+        assertEquals(CalcEngine.MEM_LOG_MAX, s.memLog.size)
+        assertEquals(BigDecimal("60"), s.memory)
+    }
+
+    @Test fun 記憶紀錄讀到壞資料略過() {
+        assertTrue(CalcEngine.decodeMemLog(null).isEmpty())
+        assertEquals(1, CalcEngine.decodeMemLog("x\t1\t\t1\n+\t2\t\t2\n+\tabc\t\t3").size)
+    }
+
     @Test fun MR取代最後一個數字() {
         val s = CalcState(expr = "10+25", memory = BigDecimal("7"))
         assertEquals("10+7", CalcEngine.press(s, "MR").expr)

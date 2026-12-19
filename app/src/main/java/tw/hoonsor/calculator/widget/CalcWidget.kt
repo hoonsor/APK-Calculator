@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.view.View
 import android.widget.RemoteViews
 import kotlinx.coroutines.launch
 import tw.hoonsor.calculator.Graph
@@ -36,10 +37,18 @@ class CalcWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == CalcWidget.ACTION) {
-            Graph.init(context)
-            CalcWidget.handle(context, intent, goAsync())
-        } else super.onReceive(context, intent)
+        when (intent.action) {
+            CalcWidget.ACTION -> {
+                Graph.init(context)
+                CalcWidget.handle(context, intent, goAsync())
+            }
+            Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                Graph.init(context)
+                HLog.i("Widget", "APP 更新後重畫小工具 ${CalcWidget.ids(context).size} 個")
+                CalcWidget.renderAll(context)
+            }
+            else -> super.onReceive(context, intent)
+        }
     }
 }
 
@@ -57,6 +66,9 @@ object CalcWidget {
     private val tabTexts = listOf(R.id.tab0_text, R.id.tab1_text, R.id.tab2_text, R.id.tab3_text)
     private val fxChips = listOf(R.id.fx_c0, R.id.fx_c1, R.id.fx_c2, R.id.fx_c3, R.id.fx_c4, R.id.fx_c5, R.id.fx_c6, R.id.fx_c7, R.id.fx_c8, R.id.fx_c9)
     private val storeChips = listOf(R.id.st0, R.id.st1, R.id.st2, R.id.st3, R.id.st4, R.id.st5, R.id.st6)
+
+    /** 記憶紀錄在小工具上最多顯示幾行（完整的在 APP 計算頁） */
+    private const val MEM_LINES = 10
 
     fun ids(ctx: Context): IntArray = AppWidgetManager.getInstance(ctx).getAppWidgetIds(ComponentName(ctx, CalcWidgetProvider::class.java))
 
@@ -87,7 +99,14 @@ object CalcWidget {
                     else if (page == PAGE_FX && System.currentTimeMillis() - Graph.fx.lastUpdated() > FX_STALE_MS) { async = true; refreshFx(ctx, pending) }
                 }
                 key.startsWith("calc:") -> {
-                    s.calc = CalcEngine.press(s.calc, key.removePrefix("calc:"))
+                    val k = key.removePrefix("calc:")
+                    s.calc = CalcEngine.press(s.calc, k)
+                    if (k == "MC") s.calcMemOpen = false
+                    render(ctx, id, full = false)
+                }
+                key == "mlog" -> {
+                    // 有紀錄才展開；沒有紀錄時點顯示區不做事
+                    s.calcMemOpen = !s.calcMemOpen && s.calc.memLog.isNotEmpty()
                     render(ctx, id, full = false)
                 }
                 key.startsWith("fx:") -> { fxPress(s, key.removePrefix("fx:")); render(ctx, id, full = false) }
@@ -234,9 +253,24 @@ object CalcWidget {
 
     private fun bindCalc(ctx: Context, v: RemoteViews, s: Settings) {
         val c = s.calc
-        v.setTextViewText(R.id.calc_mem, if (c.memory.signum() != 0) "M " + CalcEngine.format(c.memory) else "")
+        val open = s.calcMemOpen && c.memLog.isNotEmpty()
+        val hasMem = c.memory.signum() != 0 || c.memLog.isNotEmpty()
+        v.setTextViewText(R.id.calc_mem, if (hasMem) "M " + CalcEngine.format(c.memory) + if (c.memLog.isNotEmpty()) (if (open) " ▴" else " ▾") else "" else "")
         v.setTextViewText(R.id.calc_expr, c.expr)
         v.setTextViewText(R.id.calc_result, CalcEngine.preview(c))
+        v.setViewVisibility(R.id.calc_grid, if (open) View.GONE else View.VISIBLE)
+        v.setViewVisibility(R.id.calc_mpanel, if (open) View.VISIBLE else View.GONE)
+        if (open) {
+            val shown = c.memLog.takeLast(MEM_LINES)
+            val more = c.memLog.size - shown.size
+            v.setTextViewText(R.id.calc_mtitle, "記憶紀錄 ${c.memLog.size} 筆")
+            v.setTextViewText(
+                R.id.calc_mlog,
+                (if (more > 0) "（前面還有 $more 筆，APP 裡看全部）\n" else "") +
+                    shown.joinToString("\n") { CalcEngine.memLine(it) } +
+                    "\n＝ " + CalcEngine.format(c.memory),
+            )
+        }
     }
 
     private fun bindFx(ctx: Context, v: RemoteViews, s: Settings) {
@@ -334,6 +368,8 @@ object CalcWidget {
         val n = Graph.settings.fxCurrencies.size
         fxChips.forEachIndexed { i, chip -> v.setOnClickPendingIntent(chip, keyIntent(ctx, id, if (i == n) "cur_add" else "cur:$i")) }
         storeChips.forEachIndexed { i, chip -> v.setOnClickPendingIntent(chip, keyIntent(ctx, id, "st:$i")) }
+        v.setOnClickPendingIntent(R.id.calc_display, keyIntent(ctx, id, "mlog"))
+        v.setOnClickPendingIntent(R.id.calc_mpanel, keyIntent(ctx, id, "mlog"))
         v.setOnClickPendingIntent(R.id.led_other, keyIntent(ctx, id, "other"))
         v.setOnClickPendingIntent(R.id.pay_z, keyIntent(ctx, id, "pay:zhuo"))
         v.setOnClickPendingIntent(R.id.pay_j, keyIntent(ctx, id, "pay:ji"))

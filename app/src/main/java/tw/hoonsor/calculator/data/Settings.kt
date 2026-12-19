@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import org.json.JSONArray
 import org.json.JSONObject
+import tw.hoonsor.calculator.core.CalcEngine
 import tw.hoonsor.calculator.core.CalcState
 import java.math.BigDecimal
 
@@ -20,9 +21,17 @@ class Settings(context: Context) {
             p.getString("calc_expr", "") ?: "",
             p.getBoolean("calc_just", false),
             p.getString("calc_mem", "0")?.toBigDecimalOrNull() ?: BigDecimal.ZERO,
+            p.getBoolean("calc_fresh", false),
+            CalcEngine.decodeMemLog(p.getString("calc_mlog", "")),
         )
         set(v) = p.edit().putString("calc_expr", v.expr).putBoolean("calc_just", v.justEvaluated)
-            .putString("calc_mem", v.memory.toPlainString()).apply()
+            .putString("calc_mem", v.memory.toPlainString()).putBoolean("calc_fresh", v.freshTail)
+            .putString("calc_mlog", CalcEngine.encodeMemLog(v.memLog)).apply()
+
+    /** 小工具計算頁是否展開記憶紀錄（取代數字鍵區） */
+    var calcMemOpen: Boolean
+        get() = p.getBoolean("calc_mopen", false)
+        set(v) = p.edit().putBoolean("calc_mopen", v).apply()
 
     // ── 匯率 ──
     var fxAmount: String

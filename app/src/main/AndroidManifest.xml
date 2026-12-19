@@ -44,6 +44,8 @@
 
         <receiver android:name=".widget.CalcWidgetProvider" android:exported="true" android:label="@string/widget_label">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <!-- 更新 APP 後桌面上的小工具會變成沒接按鍵的空版面，收到這個就整個重畫 -->
+            <intent-filter><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_calc" />
         </receiver>
         <service
