@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 色票只有一份：docs/DESIGN.md 第 2 節；Compose 端是 ui/theme/Palette.kt -->
+<resources>
+    <color name="bg">#FF101422</color>
+    <color name="icon_bg">#FF151B2E</color>
+    <color name="icon_fg">#FFF0B14A</color>
+    <color name="panel">#F2121626</color>
+    <color name="card">#59243052</color>
+    <color name="line">#1FB3C4E6</color>
+    <color name="ink">#FFE7EAF1</color>
+    <color name="ink_soft">#FFC9CFDC</color>
+    <color name="mute">#FF969EAE</color>
+    <color name="accent">#FF99D3EB</color>
+    <color name="accent_bg">#732978A3</color>
+    <color name="amber">#FFF5B54D</color>
+    <color name="amber_bg">#47694F29</color>
+    <color name="amber_on">#80B37C20</color>
+    <color name="violet">#FFCBB3EB</color>
+    <color name="violet_on">#8C5E3D99</color>
+    <color name="ok">#FF5CC28A</color>
+    <color name="ok_ink">#FF7FD6A4</color>
+    <color name="on_strong">#FF0F1322</color>
+</resources>
