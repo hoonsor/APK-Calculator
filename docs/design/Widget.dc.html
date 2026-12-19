@@ -11,14 +11,20 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap">
 <style>
 body{margin:0}
-.k{border:1px solid hsl(220 50% 80% / .12);background:hsl(226 40% 22% / .55);color:hsl(220 20% 92%);border-radius:12px;font:400 19px Outfit,'Noto Sans TC',sans-serif;cursor:pointer;padding:0;min-width:0}
-.k.fn{color:hsl(198 70% 78%);font-size:15px}
-.k.op{color:hsl(38 90% 70%);font-size:21px;background:hsl(38 40% 30% / .28)}
-.k.eq{background:hsl(38 80% 62%);color:hsl(230 35% 12%);border-color:transparent;font-size:22px;font-weight:500}
-.k.send{grid-row:span 2;background:hsl(150 45% 52%);color:hsl(230 35% 10%);border-color:transparent;font:700 15px 'Noto Sans TC',sans-serif}
-.k.mem{font-size:13px;color:hsl(220 18% 80%);border-radius:9px;background:transparent}
-.chip{border:1px solid hsl(220 50% 80% / .16);background:transparent;color:hsl(220 18% 84%);border-radius:999px;font:500 12.5px 'Noto Sans TC',sans-serif;cursor:pointer;padding:0 4px;height:32px;white-space:nowrap;overflow:hidden;min-width:0}
+.k{border:1px solid hsl(220 50% 80% / .12);background:hsl(226 40% 22% / .55);color:hsl(220 20% 92%);border-radius:12px;font:400 25px Outfit,'Noto Sans TC',sans-serif;cursor:pointer;padding:0;min-width:0}
+.k.fn{color:hsl(198 70% 78%);font-size:19px}
+.k.op{color:hsl(38 90% 70%);font-size:28px;background:hsl(38 40% 30% / .28)}
+.k.eq{background:hsl(38 80% 62%);color:hsl(230 35% 12%);border-color:transparent;font-size:29px;font-weight:500}
+.k.send{grid-row:span 2;background:hsl(150 45% 52%);color:hsl(230 35% 10%);border-color:transparent;font:700 20px 'Noto Sans TC',sans-serif}
+.k.mem{font-size:16px;color:hsl(220 18% 80%);border-radius:9px;background:transparent}
+.chip{border:1px solid hsl(220 50% 80% / .16);background:transparent;color:hsl(220 18% 84%);border-radius:999px;font:500 14px 'Noto Sans TC',sans-serif;cursor:pointer;padding:0 4px;height:32px;white-space:nowrap;overflow:hidden;min-width:0}
 .chip.on{background:hsl(198 60% 40% / .45);border-color:hsl(198 70% 75%);color:hsl(198 80% 88%)}
+.chip.st{border-color:hsl(198 70% 75% / .3)}
+.chip.pay{border-color:hsl(38 90% 70% / .4);color:hsl(38 60% 82%)}.chip.pay.on{background:hsl(38 70% 42% / .5);border-color:hsl(38 90% 70%);color:hsl(38 95% 90%)}
+.chip.sp{border-color:hsl(270 60% 80% / .4);color:hsl(270 40% 86%)}.chip.sp.on{background:hsl(270 40% 45% / .55);border-color:hsl(270 60% 80%);color:hsl(270 80% 94%)}
+.oth{grid-column:span 2;display:flex;align-items:center;gap:6px;height:32px;box-sizing:border-box;border-radius:999px;border:1px dashed hsl(198 70% 75% / .5);padding:0 10px;font:500 14px 'Noto Sans TC',sans-serif;color:hsl(198 70% 80%)}
+.oth.on{border-style:solid;background:hsl(198 60% 40% / .45);border-color:hsl(198 70% 75%)}
+.oth input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:hsl(220 20% 94%);font:400 14px 'Noto Sans TC',sans-serif;padding:0}
 .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:44px;height:68px;border-radius:14px;border:1px solid transparent;background:transparent;color:hsl(220 12% 64%);font:500 11px 'Noto Sans TC',sans-serif;cursor:pointer;padding:0}
 .tab.on{background:hsl(198 60% 40% / .35);border-color:hsl(198 70% 75% / .5);color:hsl(198 80% 86%)}
 .row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;height:34px;border-bottom:1px solid hsl(220 50% 80% / .08);font:400 13px 'Noto Sans TC',sans-serif;color:hsl(220 20% 92%)}
@@ -52,8 +58,8 @@ body{margin:0}
 <div style="text-align:right;font:300 26px Outfit,sans-serif;font-variant-numeric:tabular-nums">{{fxAmtShow}}</div>
 <div style="text-align:right;font:400 30px Outfit,sans-serif;color:hsl(198 70% 78%);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden">≈ {{fxResult}}</div>
 </div>
-<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
-<sc-for list="{{fxChips}}" as="item" hint-placeholder-count="8"><button class="{{item.cls}}" onClick="{{item.pick}}">{{item.label}}</button></sc-for>
+<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px">
+<sc-for list="{{fxChips}}" as="item" hint-placeholder-count="5"><button class="{{item.cls}}" onClick="{{item.pick}}">{{item.label}}</button></sc-for>
 </div>
 <div style="flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:6px">
 <sc-for list="{{fxKeys}}" as="item" hint-placeholder-count="16"><button class="{{item.cls}}" onClick="{{item.press}}">{{item.label}}</button></sc-for>
@@ -68,7 +74,8 @@ body{margin:0}
 <sc-if value="{{noToast}}" hint-placeholder-val="{{ true }}"><span style="font-size:14px;font-weight:500;color:hsl(220 18% 84%);white-space:nowrap">{{ledgerStoreShow}}</span><span style="font:300 30px Outfit,sans-serif;font-variant-numeric:tabular-nums">$ {{ledgerAmtShow}}</span></sc-if>
 </div>
 <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">
-<sc-for list="{{storeChips}}" as="item" hint-placeholder-count="12"><button class="{{item.cls}}" onClick="{{item.pick}}">{{item.label}}</button></sc-for>
+<sc-for list="{{storeChips}}" as="item" hint-placeholder-count="10"><button class="{{item.cls}}" onClick="{{item.pick}}">{{item.label}}</button></sc-for>
+<label class="{{othCls}}">其他<input value="{{other}}" onChange="{{onOther}}" onFocus="{{onOtherFocus}}" placeholder="輸入店名" aria-label="其他店家名稱"></label>
 </div>
 <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) 6px repeat(3,minmax(0,1fr));gap:5px">
 <button class="{{payZ}}" onClick="{{setPayZ}}">倬付</button><button class="{{payJ}}" onClick="{{setPayJ}}">姬付</button><span></span>
@@ -110,10 +117,10 @@ class Component extends DCLogic {
     super(p);
     this.state = {
       page: null, expr: '3500×1.05−200', justEq: false, mem: 1250,
-      fxAmt: '10000', fxCur: 'JPY', fxOut: true,
+      fxAmt: '10000', fxCur: 'JPY', fxOut: true, fxList: ['USD', 'JPY', 'KRW', 'CNY'], other: '',
       store: '全家', amt: '85', payer: 'ji', split: 'half', toast: '',
       entries: [
-        ['12/18', '攪攪火鍋', 1286, 'zhuo', 'half'], ['12/18', '小七', 59, 'ji', 'ji'],
+        ['12/18', '老張牛肉麵', 340, 'zhuo', 'half'], ['12/18', '小七', 59, 'ji', 'ji'],
         ['12/17', '大全聯', 742, 'ji', 'half'], ['12/16', '健康餐', 220, 'zhuo', 'zhuo'],
         ['12/15', 'IKEA', 3490, 'zhuo', 'half'], ['12/15', '蔥抓餅', 70, 'ji', 'half'],
         ['12/14', '白鬍子', 860, 'ji', 'half'], ['12/13', '桃金鍋物', 1540, 'zhuo', 'half'],
@@ -198,10 +205,13 @@ class Component extends DCLogic {
     const sym = { USD: 'US$', JPY: '¥', EUR: '€', KRW: '₩', HKD: 'HK$', CNY: 'CN¥', THB: '฿', TWD: 'NT$' };
     const amt = parseFloat(st.fxAmt || '0'), r = rates[st.fxCur];
     const out = st.fxOut ? amt / r : amt * r, dp = ['JPY', 'KRW'].includes(st.fxCur) && st.fxOut ? 0 : 2;
-    const fxChips = [...Object.keys(rates), '更多'].map((c) => ({ label: c === '更多' ? '＋幣別' : c, cls: c === st.fxCur ? 'chip on' : 'chip', pick: () => c !== '更多' && this.setState({ fxCur: c }) }));
-    const stores = ['大全聯', '全家', '小七', '健康餐', '攪攪火鍋', '白鬍子', '餐車', '蔥抓餅', 'IKEA', '涮金鍋', '桃金鍋物', '＋店家'];
-    const storeChips = stores.map((s) => ({ label: s, cls: s === st.store ? 'chip on' : 'chip', pick: () => s !== '＋店家' && this.setState({ store: s, toast: '' }) }));
-    const seg = (on) => on ? 'chip on' : 'chip';
+    const extra = Object.keys(rates).filter((c) => !st.fxList.includes(c));
+    const fxChips = [...st.fxList.map((c) => ({ label: c, cls: c === st.fxCur ? 'chip on' : 'chip', pick: () => this.setState({ fxCur: c }) })),
+      { label: '＋幣別', cls: 'chip', pick: () => extra.length && this.setState({ fxList: [...st.fxList, extra[0]], fxCur: extra[0] }) }];
+    const stores = ['大全聯', '全家', '小七', '健康餐', '白鬍子', '餐車', '蔥抓餅', 'IKEA', '涮金鍋', '桃金鍋物'];
+    const storeChips = stores.map((s) => ({ label: s, cls: s === st.store ? 'chip st on' : 'chip st', pick: () => this.setState({ store: s, toast: '' }) }));
+    const othOn = !!st.other && st.store === st.other.trim();
+    const pay = (on) => on ? 'chip pay on' : 'chip pay', sp = (on) => on ? 'chip sp on' : 'chip sp';
     const tn = { zhuo: '倬', ji: '姬' }, sn = { half: '平分', zhuo: '倬請', ji: '姬請' };
     let bal = 1500;
     st.entries.forEach(([, , a, p, s]) => { const share = s === 'half' ? Math.ceil(a / 2) : s === 'zhuo' ? a : 0; bal += p === 'zhuo' ? a - share : -share; });
@@ -220,7 +230,10 @@ class Component extends DCLogic {
         (k) => k === '⇄' ? 'k op' : k === '取計算' ? 'k fn' : /^[0-9.]+$/.test(k) ? 'k' : 'k fn'),
       storeChips, ledgerStoreShow: st.store || '選店家', ledgerAmtShow: st.amt ? parseInt(st.amt, 10).toLocaleString('en-US') : '0',
       hasToast: !!st.toast, noToast: !st.toast, toast: st.toast,
-      payZ: seg(st.payer === 'zhuo'), payJ: seg(st.payer === 'ji'), spH: seg(st.split === 'half'), spZ: seg(st.split === 'zhuo'), spJ: seg(st.split === 'ji'),
+      payZ: pay(st.payer === 'zhuo'), payJ: pay(st.payer === 'ji'), spH: sp(st.split === 'half'), spZ: sp(st.split === 'zhuo'), spJ: sp(st.split === 'ji'),
+      other: st.other, othCls: othOn ? 'oth on' : 'oth',
+      onOther: (e) => { const v = e.target.value.slice(0, 20); this.setState({ other: v, store: v.trim(), toast: '' }); },
+      onOtherFocus: () => st.other.trim() && this.setState({ store: st.other.trim() }),
       setPayZ: () => this.setState({ payer: 'zhuo' }), setPayJ: () => this.setState({ payer: 'ji' }),
       setSpH: () => this.setState({ split: 'half' }), setSpZ: () => this.setState({ split: 'zhuo' }), setSpJ: () => this.setState({ split: 'ji' }),
       ledgerKeys: keys(['7', '8', '9', '⌫', '4', '5', '6', 'C', '1', '2', '3', '送出', '00', '0', '詳細'], (k) => this.ledgerPress(k),
