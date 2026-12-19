@@ -54,7 +54,7 @@ body{margin:0}
 <sc-if value="{{isFx}}" hint-placeholder-val="{{ false }}">
 <div style="display:flex;flex-direction:column;gap:8px;height:100%">
 <div style="border-radius:16px;background:hsl(226 40% 22% / .35);padding:8px 12px;display:flex;flex-direction:column;gap:2px">
-<div style="display:flex;justify-content:space-between;font-size:12px;color:hsl(220 12% 64%)"><span>{{fxFromLabel}}</span><span>台銀牌告 12/19（示意）</span></div>
+<div style="display:flex;justify-content:space-between;font-size:12px;color:hsl(220 12% 64%)"><span>{{fxFromLabel}}</span><span style="color:hsl(38 80% 72%);font-family:Outfit,'Noto Sans TC',sans-serif">{{fxRateLabel}}</span></div>
 <div style="text-align:right;font:300 26px Outfit,sans-serif;font-variant-numeric:tabular-nums">{{fxAmtShow}}</div>
 <div style="text-align:right;font:400 30px Outfit,sans-serif;color:hsl(198 70% 78%);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden">≈ {{fxResult}}</div>
 </div>
@@ -201,7 +201,7 @@ class Component extends DCLogic {
     const calcKeys = keys(['C', '⌫', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '±', '0', '.', '='],
       (k) => this.calcPress(k), (k) => k === '=' ? 'k eq' : '+−×÷'.includes(k) ? 'k op' : /[0-9.]/.test(k) ? 'k' : 'k fn big');
     const v = this.calcVal(st.expr);
-    const rates = { USD: 32.62, JPY: 0.2143, EUR: 34.35, KRW: 0.0241, HKD: 4.21, CNY: 4.53, THB: 1.02 };
+    const rates = { USD: 32.45, JPY: 0.2105, KRW: 0.0228, CNY: 4.462, EUR: 34.12, HKD: 4.171, THB: 0.968 };
     const sym = { USD: 'US$', JPY: '¥', EUR: '€', KRW: '₩', HKD: 'HK$', CNY: 'CN¥', THB: '฿', TWD: 'NT$' };
     const amt = parseFloat(st.fxAmt || '0'), r = rates[st.fxCur];
     const out = st.fxOut ? amt / r : amt * r, dp = ['JPY', 'KRW'].includes(st.fxCur) && st.fxOut ? 0 : 2;
@@ -223,7 +223,7 @@ class Component extends DCLogic {
       exprShow: st.expr || ' ', preview: st.expr ? this.fmt(v) : '0',
       memBadge: st.mem ? 'M ' + this.fmt(st.mem) : '',
       memKeys: keys(['MC', 'M+', 'M−', 'MR'], (k) => this.calcPress(k), () => 'k mem'), calcKeys,
-      fxFromLabel: st.fxOut ? 'TWD → ' + st.fxCur : st.fxCur + ' → TWD',
+      fxRateLabel: '即期賣出 ' + r, fxFromLabel: st.fxOut ? 'TWD → ' + st.fxCur : st.fxCur + ' → TWD',
       fxAmtShow: (st.fxOut ? 'NT$ ' : sym[st.fxCur] + ' ') + (st.fxAmt ? this.fmt(amt) : '0'),
       fxResult: (st.fxOut ? sym[st.fxCur] : 'NT$') + ' ' + this.fmt(Math.round(out * 100) / 100, dp), fxChips,
       fxKeys: keys(['7', '8', '9', '⌫', '4', '5', '6', 'C', '1', '2', '3', '⇄', '00', '0', '.', '取計算'], (k) => this.fxPress(k),

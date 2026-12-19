@@ -2,13 +2,11 @@
 
 > 規劃中：由語音總控建立（2026-12-18）。原始想法見 `docs/IDEA.md`，具體化與相似專案比對見 `docs/PLAN.md`。**等倬回答 PLAN.md 第 7 節的問題後才定案、開始實作。**
 
-## 這是什麼（暫定）
-用說的也能算、算過的都留得住（可修改的計算紙帶）、人事常用試算一鍵完成的手機計算機，並開放動作給語音總控（42 號）。
+## 這是什麼
+Android 桌面小工具為主的計算機（2026-12-19 倬定案）：4×5 小工具四頁「計算（含 M+／M−／MR）／匯率（台銀即期賣出）／記帳（寫進 43 號倬姬帳本）／紀錄（最近 10 筆）」。功能見 `docs/FEATURES.md`，設計稿見 `docs/design/`。語音算式、計算紙帶、人事試算先不做。
 
 ## 技術棧
-尚未決定（PLAN.md 第 5 節）：
-- 方案 A（建議）：Android 原生，Kotlin＋Compose＋M3＋Room，照 `hoonsor-android-app` 骨架；程式碼直接放在本資料夾（`D:\01-Project\113-HoonsorCalculator`）
-- 方案 B：PWA，React 19＋TypeScript＋Tailwind＋Zustand，44 號 `pwa-shell`
+- Android 原生，Kotlin＋Compose＋M3＋Room，照 `hoonsor-android-app` 骨架；程式碼直接放在本資料夾（`D:\01-Project\113-HoonsorCalculator`）
 
 ## 相關專案
 - 25-自建高中人事業務作業系統：民國年、年資試算邏輯

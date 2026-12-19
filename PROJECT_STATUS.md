@@ -10,11 +10,14 @@
 - [x] 具體化想法、比對相似專案，寫 docs/PLAN.md
 - [x] 倬定案形式與核心：Android 原生；桌面小工具 4 頁（計算機含 M+／M−／MR、匯率、記帳連倬姬帳本、最近紀錄）（2026-12-19）
 - [ ] 倬確認小工具版面設計稿（docs/design/，claude.ai artifact 6RceAUjCN3FoBYNAmMpVz5）
-- [ ] 依回答定案 MVP；若選 Android，走 `hoonsor-android-app` 第 1 階段（FEATURES 確認）
+- [x] 倬回答：4×5、浮動計算機備案、Email 驗證碼登入、紀錄 10 筆可捲、台銀即期賣出、語音算式／紙帶／人事試算先不做（2026-12-19）
+- [ ] 倬確認 docs/FEATURES.md（F12～F15 為建議）
+- [ ] 寫 docs/DESIGN.md、docs/AGENT_API.md，建 Android 骨架
 - [x] 資料夾改名為 113-HoonsorCalculator；PLAN.md／AGENTS.md 程式碼位置改成本資料夾
 
 ## 下一步
-- 等倬看設計稿 https://claude.ai/artifact/6RceAUjCN3FoBYNAmMpVz5 並回答待確認問題，再寫 docs/FEATURES.md、docs/DESIGN.md，然後建骨架
+- 等倬確認 docs/FEATURES.md 與設計稿第四版（匯率頁右上角顯示即期賣出匯率）；確認後寫 DESIGN.md、AGENT_API.md，建骨架（Gradle JDK 固定 jbr-21，見開工包第 3 節）
+- 查 43 號網站正式網址與 API 給 APP 用的方式
 
 ## ♻️ 可回收候選
 - 中文口語算式解析（「三千五乘以一點零五」→ 算式）：實作後評估回收進 44 號
