@@ -3,6 +3,7 @@
 ## 版本歷程
 | 版本 | 日期 | 內容 |
 |---|---|---|
+| v0.1.5-dev | 2026-12-21 | 匯率頁「帶入計算機結果」在 OPPO 上左邊被切掉：autoSize 在實機沒縮字；改成固定 12sp、三行「帶入／計算機／結果」置中，不用 autoSize；按鈕字也在 bindFx 用程式設定（桌面更新 APP 後常沿用舊版面，XML 改字不會出現） |
 | v0.1.4-dev | 2026-12-20 | APP 帳本頁有時顯示「發生錯誤：LeftCompositionCancellationException」：讀取中重整（tick／換頁）時舊的讀取被取消，catch (Exception) 把取消當錯誤顯示，且晚於新讀取的 error=null；改成取消直接拋出、成功時清掉錯誤；網路錯誤改白話、其他錯誤記 HLog |
 | v0.1.3-dev | 2026-12-20 | 小工具切到紀錄頁後再切其他頁慢約 3 秒（倬實機影片）：原因是切紀錄頁時把 goAsync 的 pending 留到網路抓完，同一個 receiver 的廣播排隊等它；改成先顯示快取、背景抓、不擋按鍵，一分鐘內不重抓、同時只抓一次（匯率背景更新同改） |
 | v0.1.2-dev | 2026-12-20 | 匯率頁「取計算」改名「帶入計算機結果」（兩行小字）；APP 帳本頁新增「＋ 倬匯入」（倬 → 姬匯入／姬 → 倬還款，寫成 43 號 kind=transfer、item「倬匯款給姬」、category「轉帳」，與網站語音解析一致）；修改既有匯款時顯示方向而不是付款／分攤；小工具紀錄的匯款只標「倬匯給姬」 |
@@ -45,6 +46,12 @@
 - 中文口語算式解析（「三千五乘以一點零五」→ 算式）：實作後評估回收進 44 號
 
 ## 交接紀錄
+### 2026-12-21／電腦 A（v0.1.5 帶入計算機結果按鈕字）
+- 完成：按鈕改固定字級三行置中（`tools/gen_widget_layout.py` 專門分支）；`CalcWidget.bindFx` 每次設定按鈕字。
+- 決定＋原因：不靠 autoSize（倬手機上沒生效、字被切）；字從程式設，因為 launcher 重用同一 layout id 的舊 View，只改 XML 的文字更新後看不到。
+- 驗證：單元測試通過；模擬器 LAB 版截圖三行完整置中。注意：模擬器桌面上的小工具是 **LAB 版**（tw.hoonsor.calculator.lab），驗小工具要裝 labDebug。
+- 待實機：倬 OPPO 上看按鈕字是否完整。
+
 ### 2026-12-20／電腦 A（v0.1.4 帳本頁錯誤文字）
 - 倬回報（截圖）：開 APP 帳本頁上方常出現橘紅色「發生錯誤：LeftCompositionCancellationException」，資料其實有載入
 - 原因：LedgerScreen 的 LaunchedEffect(loggedIn, page, trash, tick) 在讀取中 key 改變（送出、修改後 changed()、換頁）時，Compose 用 LeftCompositionCancellationException 取消舊的 coroutine；catch (e: Exception) 接到後寫 error，時間晚於新讀取開頭的 error=null，所以錯誤文字留著

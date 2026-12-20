@@ -21,7 +21,7 @@ def style(label):
     if label == '=': return 'bg_key_eq', 'on_strong', 36, 'sans-serif-medium'
     if label == '送出': return 'bg_key_send', 'on_strong', 20, 'sans-serif-medium'
     if label in ('MC', 'M+', 'M−', 'MR'): return 'bg_key_mem', 'ink_soft', 17, 'sans-serif'
-    if label == '帶入計算機結果': return 'bg_key', 'accent', 13, 'sans-serif'
+    if label == '帶入計算機結果': return 'bg_key', 'accent', 12, 'sans-serif'
     if label == '詳細': return 'bg_key', 'accent', 19, 'sans-serif'
     if label in ('⌫', 'C', '%', '±'): return 'bg_key', 'accent', 28, 'sans-serif'
     return 'bg_key', 'ink', 33, 'sans-serif'
@@ -34,11 +34,16 @@ def key(page, label, w='0dp', h='match_parent', weight='1'):
         return (f'<ImageView android:id="@+id/{i}" android:layout_width="{w}" android:layout_height="{h}" android:layout_weight="{weight}" '
                 f'android:layout_margin="3dp" android:background="@drawable/{bg}" android:src="@drawable/{src}" android:scaleType="center" '
                 f'android:tint="@color/{color}" android:contentDescription="{"刪除" if label == "⌫" else "換方向"}" />')
-    text, lines = ('帶入\\n計算機結果', 2) if label == '帶入計算機結果' else (label, 1)
+    if label == '帶入計算機結果':
+        # 倬 2026-12-21：OPPO 上 autoSize 沒縮、左邊被切掉。改成固定字級、三行置中，不靠 autoSize
+        return (f'<TextView android:id="@+id/{i}" android:layout_width="{w}" android:layout_height="{h}" android:layout_weight="{weight}" '
+                f'android:layout_margin="3dp" android:background="@drawable/{bg}" android:gravity="center" android:textAlignment="center" '
+                f'android:text="帶入\\n計算機\\n結果" android:textColor="@color/{color}" android:textSize="{size}sp" android:fontFamily="{font}" '
+                f'android:includeFontPadding="false" android:lineSpacingExtra="1dp" android:maxLines="3" android:padding="2dp" />')
     return (f'<TextView android:id="@+id/{i}" android:layout_width="{w}" android:layout_height="{h}" android:layout_weight="{weight}" '
-            f'android:layout_margin="3dp" android:background="@drawable/{bg}" android:gravity="center" android:text="{text}" '
+            f'android:layout_margin="3dp" android:background="@drawable/{bg}" android:gravity="center" android:text="{label}" '
             f'android:textColor="@color/{color}" android:textSize="{size}sp" android:fontFamily="{font}" android:includeFontPadding="false" '
-            f'android:maxLines="{lines}" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="{8 if lines > 1 else 11}sp" android:autoSizeMaxTextSize="{size}sp" '
+            f'android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="{size}sp" '
             f'android:autoSizeStepGranularity="1sp" android:padding="2dp" />')
 
 def row(items, h='0dp', weight='1'):

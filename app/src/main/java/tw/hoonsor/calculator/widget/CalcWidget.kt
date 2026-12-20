@@ -299,6 +299,8 @@ object CalcWidget {
         val out = s.fxTwdToForeign
         val sym = { code: String -> Settings.CURRENCY_SYMBOLS[code] ?: code }
         v.setTextViewText(R.id.fx_from, if (out) "TWD → $cur" else "$cur → TWD")
+        // 桌面更新 APP 後常沿用舊版面（同一個 layout id 不重新載入），按鈕字也要從程式設，改版才看得到
+        v.setTextViewText(R.id.k_fx_take, "帶入\n計算機\n結果")
         val amount = s.fxAmount.toBigDecimalOrNull() ?: BigDecimal.ZERO
         v.setTextViewText(R.id.fx_amount, sym(if (out) "TWD" else cur) + " " + (if (s.fxAmount.endsWith(".")) CalcEngine.format(amount) + "." else CalcEngine.format(amount)))
         val rate = Graph.fx.cached(cur)
