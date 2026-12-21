@@ -15,7 +15,9 @@ def kid(page, label):
     return n
 
 def style(label):
-    """回傳 (背景, 文字色, 字級sp, 字型)；DESIGN.md 第 3 節"""
+    """回傳 (背景, 文字色, 字級dp, 字型)；DESIGN.md 第 3 節
+    按鍵字一律用 dp、不用 autoSize（倬 2026-12-21：OPPO 系統字放大時 autoSize 按鍵字偏左、店家字超出）。
+    小工具格子大小是固定 dp，字也用 dp 才保證放得下。"""
     if label in '+−×÷' and len(label) == 1: return 'bg_key_op', 'amber', 36, 'sans-serif'
     if label == '⇄': return 'bg_key_op', 'amber', 36, 'sans-serif'
     if label == '=': return 'bg_key_eq', 'on_strong', 36, 'sans-serif-medium'
@@ -38,13 +40,12 @@ def key(page, label, w='0dp', h='match_parent', weight='1'):
         # 倬 2026-12-21：OPPO 上 autoSize 沒縮、左邊被切掉。改成固定字級、三行置中，不靠 autoSize
         return (f'<TextView android:id="@+id/{i}" android:layout_width="{w}" android:layout_height="{h}" android:layout_weight="{weight}" '
                 f'android:layout_margin="3dp" android:background="@drawable/{bg}" android:gravity="center" android:textAlignment="center" '
-                f'android:text="帶入\\n計算機\\n結果" android:textColor="@color/{color}" android:textSize="{size}sp" android:fontFamily="{font}" '
+                f'android:text="帶入\\n計算機\\n結果" android:textColor="@color/{color}" android:textSize="{size}dp" android:fontFamily="{font}" '
                 f'android:includeFontPadding="false" android:lineSpacingExtra="1dp" android:maxLines="3" android:padding="2dp" />')
     return (f'<TextView android:id="@+id/{i}" android:layout_width="{w}" android:layout_height="{h}" android:layout_weight="{weight}" '
             f'android:layout_margin="3dp" android:background="@drawable/{bg}" android:gravity="center" android:text="{label}" '
-            f'android:textColor="@color/{color}" android:textSize="{size}sp" android:fontFamily="{font}" android:includeFontPadding="false" '
-            f'android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="11sp" android:autoSizeMaxTextSize="{size}sp" '
-            f'android:autoSizeStepGranularity="1sp" android:padding="2dp" />')
+            f'android:textAlignment="center" android:textColor="@color/{color}" android:textSize="{size}dp" android:fontFamily="{font}" '
+            f'android:includeFontPadding="false" android:maxLines="1" android:padding="2dp" />')
 
 def row(items, h='0dp', weight='1'):
     return f'<LinearLayout android:layout_width="match_parent" android:layout_height="{h}" android:layout_weight="{weight}" android:orientation="horizontal">' + ''.join(items) + '</LinearLayout>'
@@ -55,12 +56,12 @@ def grid(page, rows):
 
 def chip(i, text='', bg='bg_chip', color='ink_soft', weight='1'):
     return (f'<TextView android:id="@+id/{i}" android:layout_width="0dp" android:layout_height="32dp" android:layout_weight="{weight}" '
-            f'android:layout_margin="2.5dp" android:background="@drawable/{bg}" android:gravity="center" android:text="{text}" '
-            f'android:textColor="@color/{color}" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />')
+            f'android:layout_margin="2.5dp" android:background="@drawable/{bg}" android:gravity="center" android:textAlignment="center" android:paddingStart="1dp" android:paddingEnd="1dp" android:text="{text}" '
+            f'android:textColor="@color/{color}" android:textSize="12dp" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />')
 
 def tv(i, size, color, extra='', w='wrap_content', h='wrap_content', text=''):
     return (f'<TextView android:id="@+id/{i}" android:layout_width="{w}" android:layout_height="{h}" android:text="{text}" '
-            f'android:textSize="{size}sp" android:textColor="@color/{color}" android:maxLines="1" {extra} />')
+            f'android:textSize="{size}dp" android:textColor="@color/{color}" android:maxLines="1" {extra} />')
 
 calc = ('<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">'
         '<LinearLayout android:id="@+id/calc_display" android:layout_width="match_parent" android:layout_height="86dp" android:orientation="vertical" '
@@ -69,7 +70,7 @@ calc = ('<LinearLayout android:layout_width="match_parent" android:layout_height
         + tv('calc_mem', 11, 'amber') +
         tv('calc_expr', 15, 'mute', 'android:gravity="end" android:ellipsize="start" android:layout_marginStart="8dp"', w='0dp') .replace('android:maxLines="1"', 'android:maxLines="1" android:layout_weight="1"') +
         '</LinearLayout>' +
-        tv('calc_result', 38, 'ink', 'android:gravity="end|bottom" android:fontFamily="sans-serif-light" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="16sp" android:autoSizeMaxTextSize="38sp"', w='match_parent', h='0dp', text='0').replace('android:maxLines="1"', 'android:maxLines="1" android:layout_weight="1"') +
+        tv('calc_result', 38, 'ink', 'android:gravity="end|bottom" android:fontFamily="sans-serif-light" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="16dp" android:autoSizeMaxTextSize="38dp"', w='match_parent', h='0dp', text='0').replace('android:maxLines="1"', 'android:maxLines="1" android:layout_weight="1"') +
         '</LinearLayout>'
         + row([key('calc', k, h='match_parent') for k in ('MC', 'M+', 'M−', 'MR')], h='36dp', weight='0').replace('android:orientation="horizontal">', 'android:orientation="horizontal" android:layout_marginTop="5dp">', 1)
         + grid('calc', [['C', '⌫', '%', '÷'], ['7', '8', '9', '×'], ['4', '5', '6', '−'], ['1', '2', '3', '+'], ['±', '0', '.', '=']]).replace('<LinearLayout ', '<LinearLayout android:id="@+id/calc_grid" ', 1)
@@ -91,8 +92,8 @@ fx = ('<LinearLayout android:layout_width="match_parent" android:layout_height="
       '<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">'
       + tv('fx_from', 12, 'mute') + tv('fx_rate', 12, 'amber', 'android:gravity="end" android:layout_weight="1" android:ellipsize="end"', w='0dp') +
       '</LinearLayout>'
-      + tv('fx_amount', 26, 'ink', 'android:gravity="end" android:fontFamily="sans-serif-light" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="26sp"', w='match_parent', h='36dp')
-      + tv('fx_result', 30, 'accent', 'android:gravity="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14sp" android:autoSizeMaxTextSize="30sp"', w='match_parent', h='40dp')
+      + tv('fx_amount', 26, 'ink', 'android:gravity="end" android:fontFamily="sans-serif-light" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14dp" android:autoSizeMaxTextSize="26dp"', w='match_parent', h='36dp')
+      + tv('fx_result', 30, 'accent', 'android:gravity="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14dp" android:autoSizeMaxTextSize="30dp"', w='match_parent', h='40dp')
       + '</LinearLayout>'
       + '<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="5dp">' + fx_chips + '</LinearLayout>'
       + grid('fx', [['7', '8', '9', '⌫'], ['4', '5', '6', 'C'], ['1', '2', '3', '⇄'], ['00', '0', '.', '帶入計算機結果']])
@@ -136,7 +137,7 @@ for i, (icon, label) in enumerate([('ic_tab_calc', '計算'), ('ic_tab_fx', '匯
              f'android:orientation="vertical" android:gravity="center" android:contentDescription="{label}">'
              f'<ImageView android:id="@+id/tab{i}_icon" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/{icon}" />'
              f'<TextView android:id="@+id/tab{i}_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" '
-             f'android:text="{label}" android:textSize="11sp" android:textColor="@color/mute" /></LinearLayout>')
+             f'android:text="{label}" android:textSize="11dp" android:textColor="@color/mute" /></LinearLayout>')
 
 xml = (f'<?xml version="1.0" encoding="utf-8"?>\n<!-- 由 tools/gen_widget_layout.py 產生，不要手改 -->\n'
        f'<LinearLayout {A} android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" '
