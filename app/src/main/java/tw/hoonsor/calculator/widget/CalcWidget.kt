@@ -249,8 +249,17 @@ object CalcWidget {
      */
     fun render(ctx: Context, id: Int, full: Boolean) {
         val started = System.nanoTime()
+        val page = Graph.settings.widgetPage(id).coerceIn(0, 3)
+        val v = build(ctx, id, full, page)
+        val m = AppWidgetManager.getInstance(ctx)
+        if (full) m.updateAppWidget(id, v) else m.partiallyUpdateAppWidget(id, v)
+        val ms = (System.nanoTime() - started) / 1_000_000
+        if (full || ms > 50) HLog.i("Widget", "render page=$page full=$full ${ms} ms")
+    }
+
+    /** 組出小工具畫面（不送出）；預覽圖產生器也用這個 */
+    internal fun build(ctx: Context, id: Int, full: Boolean, page: Int): RemoteViews {
         val s = Graph.settings
-        val page = s.widgetPage(id).coerceIn(0, 3)
         val v = RemoteViews(ctx.packageName, R.layout.widget_main)
         if (full) bindClicks(ctx, v, id)
         v.setDisplayedChild(R.id.flipper, page)
@@ -266,10 +275,7 @@ object CalcWidget {
         if (full || page == PAGE_FX) bindFx(ctx, v, s)
         if (full || page == PAGE_LEDGER) bindLedger(ctx, v, s)
         if (full || page == PAGE_RECORDS) bindRecords(ctx, v)
-        val m = AppWidgetManager.getInstance(ctx)
-        if (full) m.updateAppWidget(id, v) else m.partiallyUpdateAppWidget(id, v)
-        val ms = (System.nanoTime() - started) / 1_000_000
-        if (full || ms > 50) HLog.i("Widget", "render page=$page full=$full ${ms} ms")
+        return v
     }
 
     private fun bindCalc(ctx: Context, v: RemoteViews, s: Settings) {

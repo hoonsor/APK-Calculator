@@ -8,6 +8,7 @@
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
     android:initialLayout="@layout/widget_main"
-    android:previewLayout="@layout/widget_main"
     android:description="@string/widget_desc"
+    android:previewImage="@drawable/widget_calc_preview"
+    android:previewLayout="@layout/widget_calc_preview_layout"
     android:widgetCategory="home_screen" />
