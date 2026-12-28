@@ -19,6 +19,10 @@ Android 桌面小工具為主的計算機（2026-12-19 倬定案）：4×5 小�
 - Ask：對外動作、無法回滾的動作、建立 GitHub repo
 - Never：force push、把個資或公務原文送到不允許的雲端服務
 
+## 小工具預覽圖（2026-12-28 倬要求，必做）
+
+每個桌面小工具（含之後新增的）都要有 `android:previewImage`（PNG，小工具真正的樣子、虛構資料），並保留或補上 `android:previewLayout`。倬的桌面只讀 `previewImage`，沒有就只顯示 APP 圖示。外觀改了要同一版重產。完整規則與做法：`D:\01-Project\36-Claude使用流程改善\skills\hoonsor-android-app\SKILL.md`「桌面小工具」。
+
 ## 編譯與發布：GitHub Actions 不能用時改用本機（2026-12-20）
 
 - GitHub Actions 不能用（額度用完、CI 壞掉或被擋）時，不要乾等 CI，直接在本機編譯，也可以發布：

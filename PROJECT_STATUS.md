@@ -40,6 +40,7 @@
 - [x] 資料夾改名為 113-HoonsorCalculator；PLAN.md／AGENTS.md 程式碼位置改成本資料夾
 
 ## 下一步
+- [ ] AI（下一版一起做）：補桌面小工具預覽圖。`widget_calc` 只有 previewLayout，缺 previewImage；規則見 AGENTS.md「小工具預覽圖」（2026-12-28 倬要求）
 - 倬裝 latest 正式版（https://github.com/hoonsor/APK-Calculator/releases/tag/latest 的 Calculator-latest.apk）依「待實機驗證」逐項確認
 - 補 README.md 使用說明（安裝、放小工具、登入帳本、語音例句、備份還原）
 - 實機確認後打 tag v0.1.0 發正式 Release；依回報調整；F11 浮動計算機視延遲決定
