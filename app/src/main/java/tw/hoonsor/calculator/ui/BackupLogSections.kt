@@ -50,7 +50,7 @@ fun AutoBackupBlock() {
 
     ToggleRow(
         "每天自動備份",
-        "存到 $folder，用 Dropsync 同步到 Dropbox。內容沒變就不另存，只留最近 ${AutoBackup.KEEP} 份；帳本登入不備份。",
+        "存到 $folder，用 Dropsync 同步到 Dropbox。內容沒變就不另存，${AutoBackup.KEEP_RULE}；帳本登入不備份。",
         on,
     ) { on = it; AutoBackup.setEnabled(ctx, it) }
     Body(status, Palette.mute, 12)
