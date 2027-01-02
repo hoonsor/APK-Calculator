@@ -1,4 +1,4 @@
-"""產生桌面小工具版面 res/layout/widget_main.xml 與按鍵對照 WidgetKeys.kt。
+"""產生桌面小工具版面 res/layout/widget_board.xml 與按鍵對照 WidgetKeys.kt。
 版面規格見 docs/DESIGN.md；改版面改這支，再執行：python tools/gen_widget_layout.py"""
 import io, os
 
@@ -16,8 +16,7 @@ def kid(page, label):
 
 def style(label):
     """回傳 (背景, 文字色, 字級dp, 字型)；DESIGN.md 第 3 節
-    按鍵字一律用 dp、不用 autoSize（倬 2026-12-21：OPPO 系統字放大時 autoSize 按鍵字偏左、店家字超出）。
-    小工具格子大小是固定 dp，字也用 dp 才保證放得下。"""
+    字一律用 dp（不跟系統字型縮放）。這裡是字級上限，實際字級由 WidgetFit.kt 依小工具大小算，兩邊要一致。"""
     if label in '+−×÷' and len(label) == 1: return 'bg_key_op', 'amber', 36, 'sans-serif'
     if label == '⇄': return 'bg_key_op', 'amber', 36, 'sans-serif'
     if label == '=': return 'bg_key_eq', 'on_strong', 36, 'sans-serif-medium'
@@ -36,16 +35,15 @@ def key(page, label, w='0dp', h='match_parent', weight='1'):
         return (f'<ImageView android:id="@+id/{i}" android:layout_width="{w}" android:layout_height="{h}" android:layout_weight="{weight}" '
                 f'android:layout_margin="3dp" android:background="@drawable/{bg}" android:src="@drawable/{src}" android:scaleType="center" '
                 f'android:tint="@color/{color}" android:contentDescription="{"刪除" if label == "⌫" else "換方向"}" />')
-    if label == '帶入計算機結果':
-        # 倬 2026-12-21：OPPO 上 autoSize 沒縮、左邊被切掉。改成固定字級、三行置中，不靠 autoSize
-        return (f'<TextView android:id="@+id/{i}" android:layout_width="{w}" android:layout_height="{h}" android:layout_weight="{weight}" '
-                f'android:layout_margin="3dp" android:background="@drawable/{bg}" android:gravity="center" android:textAlignment="center" '
-                f'android:text="帶入\\n計算機\\n結果" android:textColor="@color/{color}" android:textSize="{size}dp" android:fontFamily="{font}" '
-                f'android:includeFontPadding="false" android:lineSpacingExtra="1dp" android:maxLines="3" android:padding="2dp" />')
-    return (f'<TextView android:id="@+id/{i}" android:layout_width="{w}" android:layout_height="{h}" android:layout_weight="{weight}" '
-            f'android:layout_margin="3dp" android:background="@drawable/{bg}" android:gravity="center" android:text="{label}" '
-            f'android:textAlignment="center" android:textColor="@color/{color}" android:textSize="{size}dp" android:fontFamily="{font}" '
-            f'android:includeFontPadding="false" android:maxLines="1" android:padding="2dp" />')
+    # 字放在 FrameLayout 裡、寬高跟著字（wrap_content）再置中。不能直接用一個撐滿的 TextView：字比按鍵高時，
+    # Android 會在頁面還藏著（寬 0）的時候把字捲到最左邊，切回來也不復原（倬 2026-12-21、2027-01-02 回報偏左）。
+    # 字級由程式依小工具實際大小設定（WidgetFit.kt），這裡的 textSize 只是第一次畫之前的預設值。
+    text = '帶入計算機\\n結果' if label == '帶入計算機結果' else label
+    return (f'<FrameLayout android:id="@+id/{i}" android:layout_width="{w}" android:layout_height="{h}" android:layout_weight="{weight}" '
+            f'android:layout_margin="3dp" android:background="@drawable/{bg}">'
+            f'<TextView android:id="@+id/{i}_t" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" '
+            f'android:gravity="center" android:text="{text}" android:textColor="@color/{color}" android:textSize="{size}dp" android:fontFamily="{font}" '
+            f'android:includeFontPadding="false" android:maxLines="{3 if label == "帶入計算機結果" else 1}" /></FrameLayout>')
 
 def row(items, h='0dp', weight='1'):
     return f'<LinearLayout android:layout_width="match_parent" android:layout_height="{h}" android:layout_weight="{weight}" android:orientation="horizontal">' + ''.join(items) + '</LinearLayout>'
@@ -147,13 +145,16 @@ xml = (f'<?xml version="1.0" encoding="utf-8"?>\n<!-- 由 tools/gen_widget_layou
        '</ViewFlipper>'
        '<LinearLayout android:layout_width="44dp" android:layout_height="match_parent" android:layout_marginStart="8dp" android:orientation="vertical" android:gravity="center">'
        + tabs + '</LinearLayout></LinearLayout>\n')
-io.open(os.path.join(ROOT, 'app/src/main/res/layout/widget_main.xml'), 'w', encoding='utf-8', newline='\n').write(xml)
+io.open(os.path.join(ROOT, 'app/src/main/res/layout/widget_board.xml'), 'w', encoding='utf-8', newline='\n').write(xml)
 
 kt = ['package tw.hoonsor.calculator.widget', '', 'import tw.hoonsor.calculator.R', '',
       '/** 由 tools/gen_widget_layout.py 產生，不要手改：每頁的按鍵（標籤 → view id） */', 'object WidgetKeys {']
 for page in ('calc', 'fx', 'ledger'):
     items = ', '.join(f'"{l}" to R.id.{i}' for p, l, i in keys if p == page)
     kt.append(f'    val {page}: List<Pair<String, Int>> = listOf({items})')
+kt.append('')
+kt.append('    /** 按鍵 id → 裡面文字的 id（圖示鍵沒有） */')
+kt.append('    val text: Map<Int, Int> = mapOf(' + ', '.join(f'R.id.{i} to R.id.{i}_t' for p, l, i in keys if l not in ('⌫', '⇄')) + ')')
 kt.append('}')
 io.open(os.path.join(ROOT, 'app/src/main/java/tw/hoonsor/calculator/widget/WidgetKeys.kt'), 'w', encoding='utf-8', newline='\n').write('\n'.join(kt) + '\n')
 print('ok', len(keys), 'keys')

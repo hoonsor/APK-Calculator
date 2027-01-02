@@ -59,7 +59,7 @@ class WidgetPreviewRenderer : Instrumentation() {
             Graph.init(ctx)
             val keep = Graph.settings.calc
             Graph.settings.calc = "1280×3+450".fold(CalcState()) { s, k -> CalcEngine.press(s, k.toString()) }
-            try { CalcWidget.build(ctx, 0, full = false, page = CalcWidget.PAGE_CALC) } finally { Graph.settings.calc = keep }
+            try { CalcWidget.build(ctx, 0, full = false, page = CalcWidget.PAGE_CALC, w = 320, h = 430) } finally { Graph.settings.calc = keep }
         },
     )
 
