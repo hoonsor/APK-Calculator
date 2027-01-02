@@ -6,7 +6,10 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
+import android.os.Bundle
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import kotlinx.coroutines.launch
@@ -23,12 +26,18 @@ import java.math.BigDecimal
 /**
  * 桌面小工具 4×5：計算／匯率／記帳／紀錄四頁（docs/DESIGN.md）。
  * 用 RemoteViews（不用 Glance）：按鍵只用 partiallyUpdateAppWidget 送變動的文字，延遲最低。
- * 版面由 tools/gen_widget_layout.py 產生（res/layout/widget_main.xml、WidgetKeys.kt）。
+ * 版面由 tools/gen_widget_layout.py 產生（res/layout/widget_board.xml、WidgetKeys.kt）。
  */
 class CalcWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         Graph.init(context)
         ids.forEach { CalcWidget.render(context, it, full = true) }
+    }
+
+    /** 拉大縮小小工具：字級要跟著重算 */
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
+        Graph.init(context)
+        CalcWidget.render(context, id, full = true)
     }
 
     override fun onDeleted(context: Context, ids: IntArray) {
@@ -250,17 +259,26 @@ object CalcWidget {
     fun render(ctx: Context, id: Int, full: Boolean) {
         val started = System.nanoTime()
         val page = Graph.settings.widgetPage(id).coerceIn(0, 3)
-        val v = build(ctx, id, full, page)
         val m = AppWidgetManager.getInstance(ctx)
+        val (w, h) = sizeOf(ctx, m.getAppWidgetOptions(id))
+        val v = build(ctx, id, full, page, w, h)
         if (full) m.updateAppWidget(id, v) else m.partiallyUpdateAppWidget(id, v)
         val ms = (System.nanoTime() - started) / 1_000_000
-        if (full || ms > 50) HLog.i("Widget", "render page=$page full=$full ${ms} ms")
+        if (full || ms > 50) HLog.i("Widget", "render page=$page full=$full ${w}x$h dp ${ms} ms")
+    }
+
+    /** 桌面回報的小工具大小（dp）：直向是 最小寬×最大高，橫向相反。桌面沒回報就當最小的預設尺寸，字寧可小不要被切 */
+    private fun sizeOf(ctx: Context, o: Bundle?): Pair<Int, Int> {
+        val land = ctx.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val w = o?.getInt(if (land) AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH else AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0
+        val h = o?.getInt(if (land) AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT else AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) ?: 0
+        return (if (w > 0) w else DEFAULT_W) to (if (h > 0) h else DEFAULT_H)
     }
 
     /** 組出小工具畫面（不送出）；預覽圖產生器也用這個 */
-    internal fun build(ctx: Context, id: Int, full: Boolean, page: Int): RemoteViews {
+    internal fun build(ctx: Context, id: Int, full: Boolean, page: Int, w: Int, h: Int): RemoteViews {
         val s = Graph.settings
-        val v = RemoteViews(ctx.packageName, R.layout.widget_main)
+        val v = RemoteViews(ctx.packageName, R.layout.widget_board)
         if (full) bindClicks(ctx, v, id)
         v.setDisplayedChild(R.id.flipper, page)
         tabs.indices.forEach { i ->
@@ -270,9 +288,15 @@ object CalcWidget {
             v.setInt(tabIcons[i], "setColorFilter", c)
             v.setTextColor(tabTexts[i], c)
         }
+        val fit = WidgetFit(w, h, if (s.fxCurrencies.size >= 5) 2 else 1)
+        fun sizes(keys: List<Pair<String, Int>>, size: (String) -> Float) = keys.forEach { (label, key) ->
+            WidgetKeys.text[key]?.let { v.setTextViewTextSize(it, TypedValue.COMPLEX_UNIT_DIP, size(label)) }
+        }
+        if (full || page == PAGE_CALC) sizes(WidgetKeys.calc, fit::calc)
+        if (full || page == PAGE_LEDGER) sizes(WidgetKeys.ledger, fit::ledger)
         // 全部重畫時四頁都要填；按鍵時只填目前這頁（其他頁的內容留在桌面上不變）
         if (full || page == PAGE_CALC) bindCalc(ctx, v, s)
-        if (full || page == PAGE_FX) bindFx(ctx, v, s)
+        if (full || page == PAGE_FX) bindFx(ctx, v, s, fit)
         if (full || page == PAGE_LEDGER) bindLedger(ctx, v, s)
         if (full || page == PAGE_RECORDS) bindRecords(ctx, v)
         return v
@@ -300,13 +324,16 @@ object CalcWidget {
         }
     }
 
-    private fun bindFx(ctx: Context, v: RemoteViews, s: Settings) {
+    private fun bindFx(ctx: Context, v: RemoteViews, s: Settings, fit: WidgetFit) {
         val cur = s.fxCurrency
         val out = s.fxTwdToForeign
         val sym = { code: String -> Settings.CURRENCY_SYMBOLS[code] ?: code }
         v.setTextViewText(R.id.fx_from, if (out) "TWD → $cur" else "$cur → TWD")
-        // 桌面更新 APP 後常沿用舊版面（同一個 layout id 不重新載入），按鈕字也要從程式設，改版才看得到
-        v.setTextViewText(R.id.k_fx_take, "帶入\n計算機\n結果")
+        WidgetKeys.fx.forEach { (label, key) ->
+            WidgetKeys.text[key]?.let { v.setTextViewTextSize(it, TypedValue.COMPLEX_UNIT_DIP, if (key == R.id.k_fx_take) fit.take.second else fit.fx(label)) }
+        }
+        v.setTextViewText(R.id.k_fx_take_t, fit.take.first)
+        fxChips.forEach { v.setTextViewTextSize(it, TypedValue.COMPLEX_UNIT_DIP, fit.chip) }
         val amount = s.fxAmount.toBigDecimalOrNull() ?: BigDecimal.ZERO
         v.setTextViewText(R.id.fx_amount, sym(if (out) "TWD" else cur) + " " + (if (s.fxAmount.endsWith(".")) CalcEngine.format(amount) + "." else CalcEngine.format(amount)))
         val rate = Graph.fx.cached(cur)
@@ -347,13 +374,13 @@ object CalcWidget {
         if (toast != null) {
             v.setTextViewText(R.id.led_store, toast)
             v.setInt(R.id.led_store, "setMaxLines", 2)
-            v.setTextViewTextSize(R.id.led_store, android.util.TypedValue.COMPLEX_UNIT_SP, 12f)
+            v.setTextViewTextSize(R.id.led_store, TypedValue.COMPLEX_UNIT_DIP, 12f)
             v.setTextColor(R.id.led_store, ctx.getColor(if (toast.startsWith("✓") || toast.startsWith("⏳")) R.color.ok_ink else R.color.amber))
             v.setTextViewText(R.id.led_amount, "")
         } else {
             v.setTextViewText(R.id.led_store, store.ifBlank { "選店家" })
             v.setInt(R.id.led_store, "setMaxLines", 1)
-            v.setTextViewTextSize(R.id.led_store, android.util.TypedValue.COMPLEX_UNIT_SP, 14f)
+            v.setTextViewTextSize(R.id.led_store, TypedValue.COMPLEX_UNIT_DIP, 14f)
             v.setTextColor(R.id.led_store, ctx.getColor(R.color.ink_soft))
             v.setTextViewText(R.id.led_amount, "$ " + (s.draftAmount.toIntOrNull()?.let { "%,d".format(it) } ?: "0"))
         }
@@ -426,5 +453,7 @@ object CalcWidget {
         return PendingIntent.getBroadcast(ctx, 0, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
+    private const val DEFAULT_W = 250
+    private const val DEFAULT_H = 320
     private const val FX_STALE_MS = 6 * 60 * 60 * 1000L
 }
