@@ -43,7 +43,7 @@
 - [x] 資料夾改名為 113-HoonsorCalculator；PLAN.md／AGENTS.md 程式碼位置改成本資料夾
 
 ## 下一步
-- [ ] 倬實機：更新到 v0.2.3 後依序切「匯率 → 計算 → 記帳」，再拉大縮小小工具，看字是否都置中、右下角按鈕完整
+- [x] 倬實機：更新到 v0.2.3 後依序切「匯率 → 計算 → 記帳」，再拉大縮小小工具，看字是否都置中、右下角按鈕完整（2027-01-02 倬在手機確認：字都置中、按鈕完整）
 - [ ] （小問題，未處理）小工具縮到最矮 300dp 時，右側分頁「計算」的底色上緣會被切一點，字不受影響
 - [ ] 倬實機：更新到 v0.2.2 → 倬的桌面 → 新增小工具，看到小工具的樣子（不是 APP 圖示）就算成功
 - 倬裝 latest 正式版（https://github.com/hoonsor/APK-Calculator/releases/tag/latest 的 Calculator-latest.apk）依「待實機驗證」逐項確認
@@ -58,7 +58,7 @@
 - 原因：字級是固定的，小工具壓矮後按鍵比字矮。①「帶入計算機結果」三行要 56dp，按鍵只有 41dp，第三行被切；2026-12-21 只把字固定成 12dp，沒有考慮按鍵高度。② 數字 33dp、運算子 36dp 也比計算頁按鍵（37dp）高；Android 的 TextView 放不下時，會在頁面藏著、寬度還是 0 的時候把字捲到最左（bringTextIntoView），所以偏左。匯率頁按鍵較高放得下，才會兩頁不一致。12-21 那次「偏左」多半也是同一原因，不是 autoSize 的錯（推論，未回頭驗證）。
 - 完成：WidgetFit.kt（依大小算字級）、CalcWidget.onAppWidgetOptionsChanged、按鍵改 FrameLayout＋wrap_content 文字、版面檔改名 widget_board。
 - 決定＋原因：版面檔改名是為了讓桌面重新載入（同一個 layout id 會沿用舊畫面）；放棄 autoSize（之前在倬手機上不可靠）、放棄只縮小 12dp（換個尺寸又會壞）。
-- 驗證：用 Robolectric 跑真正的 TextView 排版，修正前 169 個問題（含重現被切、藏著時捲到最左），修正後 0。對照圖在 docs/design/widget-fit/。沒開模擬器：電腦 A 只剩約 0.5GB 記憶體，唯一一台是別的對話的。沒在 ColorOS 實機驗證。
+- 驗證：用 Robolectric 跑真正的 TextView 排版，修正前 169 個問題（含重現被切、藏著時捲到最左），修正後 0。對照圖在 docs/design/widget-fit/。沒開模擬器：電腦 A 只剩約 0.5GB 記憶體，唯一一台是別的對話的。發布後倬已在手機（ColorOS）確認正常。
 - 環境：測試新增 Robolectric 4.14.1，第一次跑會下載約 300MB 到 ~/.m2；很慢時用 curl -4 先抓。
 ### 2026-12-29／電腦 A（v0.2.2 小工具預覽圖，由 42 號語音總控對話處理）
 - 完成：`widget_calc` 補上預覽圖；debug 專用產圖器、`WidgetPreviewImageTest`；真的小工具放上桌面按 7×8＝56、切匯率頁都正常；原本 previewLayout 指向空的版面，改成顯示預覽圖。
